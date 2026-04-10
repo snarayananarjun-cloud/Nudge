@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Nudge</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE8;
+    --border: #E5E0D8;
+    --text: #1C1A17;
+    --muted: #9A9488;
+    --accent: #D46E3A;
+    --accent-light: #FBF0E9;
+    --accent2: #4A7C6F;
+    --accent2-light: #EAF2EF;
+    --radius: 20px;
+    --phone-w: 390px;
+    --phone-h: 844px;
+  }
+
+  body {
+    background: #E8E4DC;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+    padding: 20px;
+  }
+
+  /* Phone shell */
+  .phone {
+    width: min(var(--phone-w), 100%);
+    height: min(var(--phone-h), 90vh);
+    background: var(--bg);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.08);
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 44px;
+    padding: 12px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+  }
+  .status-time { font-size: 15px; font-weight: 500; color: var(--text); }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+  .status-icons span { font-size: 13px; color: var(--text); }
+
+  /* Screens */
+  .screen {
+    position: absolute;
+    inset: 0;
+    padding-top: 44px;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .screen.active { transform: translateX(0); }
+  .screen.exit { transform: translateX(-100%); }
+
+  .screen-inner {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .screen-inner::-webkit-scrollbar { display: none; }
+
+  /* ── SCREEN 1: INTRO ── */
+  #s-intro .screen-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 28px 40px;
+    gap: 0;
+    text-align: center;
+  }
+
+  .intro-icon {
+    font-size: 52px;
+    margin-bottom: 28px;
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .intro-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 42px;
+    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .intro-title em { color: var(--accent); font-style: italic; }
+
+  .intro-sub {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 48px;
+    max-width: 280px;
+  }
+
+  .intro-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+  .intro-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+  }
+  .intro-card-icon { font-size: 22px; flex-shrink: 0; }
+  .intro-card-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .intro-card-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
+
+  /* ── SCREEN 2: CHAT ── */
+  #s-chat { background: var(--bg); }
+
+  .chat-header {
+    padding: 12px 24px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .chat-avatar {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .chat-header-info strong { display: block; font-size: 15px; color: var(--text); }
+  .chat-header-info span { font-size: 12px; color: var(--accent2); }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .chat-messages::-webkit-scrollbar { display: none; }
+
+  .msg {
+    max-width: 82%;
+    animation: msgIn 0.3s ease forwards;
+    opacity: 0;
+  }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg.ai { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+
+  .msg-bubble {
+    padding: 11px 15px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .msg.ai .msg-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+  }
+  .msg.user .msg-bubble {
+    background: var(--accent);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-time {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    padding: 0 4px;
+  }
+  .msg.user .msg-time { text-align: right; }
+
+  .typing-indicator {
+    align-self: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    border-bottom-left-radius: 4px;
+    padding: 12px 16px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .typing-indicator.show { opacity: 1; }
+  .typing-indicator span {
+    width: 7px; height: 7px;
+    background: var(--muted);
+    border-radius: 50%;
+    animation: typing 1.2s ease-in-out infinite;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%,60%,100% { transform: scale(0.7); opacity: 0.4; }
+    30% { transform: scale(1); opacity: 1; }
+  }
+
+  .chat-input-wrap {
+    padding: 12px 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    resize: none;
+    max-height: 100px;
+    line-height: 1.5;
+    transition: border-color 0.2s;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-input::placeholder { color: var(--muted); }
+
+  .send-btn {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .send-btn:hover { opacity: 0.9; transform: scale(1.05); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── SCREEN 3: FREQUENCY ── */
+  #s-freq .screen-inner { padding: 24px 24px 40px; }
+
+  .freq-header {
+    margin-bottom: 24px;
+  }
+  .freq-header h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .freq-header p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  .hook-card {
+    background: var(--accent-light);
+    border: 1px solid #F0D5C0;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .hook-card-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .hook-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hook-tag {
+    background: white;
+    border: 1px solid #F0D5C0;
+    border-radius: 100px;
+    padding: 5px 12px;
+    font-size: 13px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .freq-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .freq-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .freq-option {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .freq-option:hover { border-color: var(--accent); }
+  .freq-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .freq-option-icon { font-size: 22px; margin-bottom: 6px; }
+  .freq-option-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .freq-option-sub { font-size: 11px; color: var(--muted); }
+
+  .time-label { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 12px; }
+  .time-options {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .time-chip {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .time-chip:hover { border-color: var(--accent); color: var(--text); }
+  .time-chip.selected {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ── SCREEN 4: NUDGE CARD ── */
+  #s-nudge .screen-inner {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px 40px;
+    gap: 16px;
+  }
+
+  .nudge-day-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 0;
+  }
+
+  /* Notification card */
+  .notif-card {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    animation: cardDrop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    opacity: 0;
+  }
+  @keyframes cardDrop {
+    from { opacity: 0; transform: translateY(-16px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .notif-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .notif-avatar {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .notif-app { font-size: 13px; font-weight: 500; color: var(--text); }
+  .notif-time { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+  .notif-msg {
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .notif-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .notif-action {
+    flex: 1;
+    background: var(--surface2);
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .notif-action:first-child { background: var(--accent); color: white; }
+  .notif-action:hover { opacity: 0.85; }
+
+  /* Streak */
+  .streak-card {
+    background: var(--accent2-light);
+    border: 1px solid #C5DDD8;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: msgIn 0.4s ease 0.3s forwards;
+    opacity: 0;
+  }
+  .streak-icon { font-size: 28px; }
+  .streak-text strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 2px; }
+  .streak-text span { font-size: 12px; color: var(--muted); }
+
+  /* Mini log */
+  .mini-log {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 16px;
+    animation: msgIn 0.4s ease 0.5s forwards;
+    opacity: 0;
+  }
+  .mini-log-title { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .log-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .log-item.done .log-check { background: var(--accent2); border-color: var(--accent2); color: white; }
+  .log-item.done .log-text { text-decoration: line-through; color: var(--muted); }
+
+  /* Bottom nav */
+  .bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 20px 28px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    opacity: 0.4;
+    transition: opacity 0.2s;
+  }
+  .nav-item.active { opacity: 1; }
+  .nav-item span:first-child { font-size: 22px; }
+  .nav-item span:last-child { font-size: 10px; color: var(--text); font-weight: 500; }
+
+  /* Primary button */
+  .primary-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 24px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .primary-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .primary-btn:active { transform: translateY(0); }
+  .primary-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .ghost-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 24px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    margin-top: 10px;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Fade up animation utility */
+  .fade-up { animation: msgIn 0.4s ease forwards; opacity: 0; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <span>●●●</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 1: INTRO ── -->
+  <div class="screen active" id="s-intro">
+    <div class="screen-inner">
+      <div class="intro-icon">🌿</div>
+      <h1 class="intro-title">Meet <em>Nudge.</em></h1>
+      <p class="intro-sub">A quiet companion that checks in on you — like a friend who actually remembers what you told them.</p>
+
+      <div class="intro-cards">
+        <div class="intro-card fade-up delay-1">
+          <div class="intro-card-icon">💬</div>
+          <div class="intro-card-text">
+            <strong>Just talk</strong>
+            Tell Nudge what's on your mind. No forms, no categories.
+          </div>
+        </div>
+        <div class="intro-card fade-up delay-2">
+          <div class="intro-card-icon">🧠</div>
+          <div class="intro-card-text">
+            <strong>It listens</strong>
+            Nudge quietly picks up on what matters to you.
+          </div>
+        </div>
+        <div class="intro-card fade-up delay-3">
+          <div class="intro-card-icon">👋</div>
+          <div class="intro-card-text">
+            <strong>It shows up</strong>
+            A friendly tap on the shoulder, when you need it most.
+          </div>
+        </div>
+      </div>
+
+      <button class="primary-btn" onclick="goTo('s-chat')">Let's do this →</button>
+      <button class="ghost-btn" onclick="goTo('s-nudge')">Preview a nudge</button>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 2: CHAT ── -->
+  <div class="screen" id="s-chat">
+    <div class="chat-header">
+      <div class="chat-avatar">🌿</div>
+      <div class="chat-header-info">
+        <strong>Nudge</strong>
+        <span>● online</span>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      <div class="msg ai">
+        <div class="msg-bubble">Hey! No agenda here — just tell me what's been on your mind lately. Could be anything. 🙂</div>
+        <div class="msg-time">now</div>
+      </div>
+      <div class="typing-indicator" id="typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="chat-input-wrap">
+      <textarea class="chat-input" id="chat-input" placeholder="Type anything..." rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 3: FREQUENCY ── -->
+  <div class="screen" id="s-freq">
+    <div class="screen-inner">
+      <div class="freq-header">
+        <h2>Got it. Here's what I picked up. 👀</h2>
+        <p>I'll nudge you on these. How often should I check in?</p>
+      </div>
+
+      <div class="hook-card">
+        <div class="hook-card-label">Things on your mind</div>
+        <div class="hook-tags" id="hook-tags">
+          <!-- dynamically filled -->
+        </div>
+      </div>
+
+      <div class="freq-label">How often should I check in?</div>
+      <div class="freq-options">
+        <div class="freq-option" onclick="selectFreq(this, 'daily')">
+          <div class="freq-option-icon">☀️</div>
+          <div class="freq-option-title">Every day</div>
+          <div class="freq-option-sub">One nudge a day</div>
+        </div>
+        <div class="freq-option" onclick="selectFreq(this, 'twice')">
+          <div class="freq-option-icon">⚡</div>
+          <div class="freq-option-title">Twice a week</div>
+          <div class="freq-option-sub">Mon & Thu</div>
+        </div>
+        <div class="freq-option" onclick="selectFreq(this, 'weekly')">
+          <div class="freq-option-icon">📅</div>
+          <div class="freq-option-title">Weekly</div>
+          <div class="freq-option-sub">Once a week</div>
+        </div>
+        <div class="freq-option" onclick="selectFreq(this, 'random')">
+          <div class="freq-option-icon">🎲</div>
+          <div class="freq-option-title">Surprise me</div>
+          <div class="freq-option-sub">Random timing</div>
+        </div>
+      </div>
+
+      <div class="time-label">Best time to nudge you?</div>
+      <div class="time-options">
+        <div class="time-chip" onclick="selectTime(this)">Morning</div>
+        <div class="time-chip" onclick="selectTime(this)">Afternoon</div>
+        <div class="time-chip" onclick="selectTime(this)">Evening</div>
+        <div class="time-chip" onclick="selectTime(this)">Anytime</div>
+      </div>
+
+      <button class="primary-btn" id="freq-done-btn" onclick="goTo('s-nudge')" disabled>Set my nudges 🌿</button>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 4: NUDGE CARD ── -->
+  <div class="screen" id="s-nudge">
+    <div class="screen-inner">
+      <div class="nudge-day-label">Today · Your nudge</div>
+
+      <div class="notif-card">
+        <div class="notif-header">
+          <div class="notif-avatar">🌿</div>
+          <div class="notif-app">Nudge</div>
+          <div class="notif-time">now</div>
+        </div>
+        <div class="notif-msg" id="nudge-message">
+          Hey, you mentioned you've been putting off the gym. Just curious — did you go today? Even a 20-min walk totally counts. 🙌
+        </div>
+        <div class="notif-actions">
+          <button class="notif-action" onclick="markDone()">Yeah I did! ✓</button>
+          <button class="notif-action" onclick="snooze()">Not yet 😅</button>
+        </div>
+      </div>
+
+      <div class="streak-card">
+        <div class="streak-icon">🔥</div>
+        <div class="streak-text">
+          <strong>3-day streak</strong>
+          <span>You're on a roll — keep it going!</span>
+        </div>
+      </div>
+
+      <div class="mini-log">
+        <div class="mini-log-title">This week</div>
+        <div class="log-item" onclick="toggleLog(this)" id="log1">
+          <div class="log-check"></div>
+          <span class="log-text">Texted a friend</span>
+        </div>
+        <div class="log-item done" onclick="toggleLog(this)" id="log2">
+          <div class="log-check">✓</div>
+          <span class="log-text">Saved €50 this week</span>
+        </div>
+        <div class="log-item" onclick="toggleLog(this)" id="log3">
+          <div class="log-check"></div>
+          <span class="log-text">Went to the gym</span>
+        </div>
+        <div class="log-item done" onclick="toggleLog(this)" id="log4">
+          <div class="log-check">✓</div>
+          <span class="log-text">Had a proper breakfast</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="goTo('s-chat'); setNav(this)">
+        <span>💬</span><span>Chat</span>
+      </div>
+      <div class="nav-item active" onclick="setNav(this)">
+        <span>🌿</span><span>Today</span>
+      </div>
+      <div class="nav-item" onclick="setNav(this)">
+        <span>📊</span><span>Progress</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── NAVIGATION ──
+function goTo(id) {
+  const current = document.querySelector('.screen.active');
+  const next = document.getElementById(id);
+  if (!next || current === next) return;
+  current.classList.add('exit');
+  next.classList.add('active');
+  setTimeout(() => { current.classList.remove('active', 'exit'); }, 420);
+
+  if (id === 's-freq') buildHookTags();
+}
+
+function setNav(el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── CHAT ──
+let msgCount = 0;
+let chatContext = [];
+let isTyping = false;
+
+const aiReplies = [
+  "That's real. A lot of people feel that — knowing what they want to do but just... not doing it. What's one of those things for you?",
+  "Got it. And has that been going on for a while, or is it more recent?",
+  "Okay, I'm starting to get the picture. Anything else weighing on you? Even small stuff counts.",
+  "I hear you. I think I have a pretty good sense now of what to nudge you on. Want to set up how often I check in?"
+];
+
+const hookKeywords = {
+  "gym": { emoji: "🏋️", label: "Getting to the gym" },
+  "exercise": { emoji: "🏃", label: "Moving more" },
+  "workout": { emoji: "💪", label: "Workouts" },
+  "run": { emoji: "🏃", label: "Running" },
+  "sleep": { emoji: "😴", label: "Better sleep" },
+  "money": { emoji: "💰", label: "Saving money" },
+  "save": { emoji: "💰", label: "Saving more" },
+  "saving": { emoji: "💰", label: "Savings habits" },
+  "spend": { emoji: "💸", label: "Spending less" },
+  "friend": { emoji: "👫", label: "Staying in touch" },
+  "friends": { emoji: "👫", label: "Catching up with friends" },
+  "text": { emoji: "📱", label: "Texting people back" },
+  "call": { emoji: "📞", label: "Calling loved ones" },
+  "family": { emoji: "❤️", label: "Family check-ins" },
+  "read": { emoji: "📚", label: "Reading more" },
+  "book": { emoji: "📖", label: "Finishing books" },
+  "eat": { emoji: "🥗", label: "Eating better" },
+  "diet": { emoji: "🥗", label: "Diet habits" },
+  "breakfast": { emoji: "🍳", label: "Eating breakfast" },
+  "water": { emoji: "💧", label: "Drinking water" },
+  "meditat": { emoji: "🧘", label: "Meditating" },
+  "stress": { emoji: "😮‍💨", label: "Managing stress" },
+  "work": { emoji: "💼", label: "Work focus" },
+  "job": { emoji: "💼", label: "Job search" },
+  "apply": { emoji: "📋", label: "Applying for jobs" },
+  "study": { emoji: "📝", label: "Studying" },
+  "learn": { emoji: "🎓", label: "Learning something new" },
+  "walk": { emoji: "🚶", label: "Daily walks" },
+  "morning": { emoji: "🌅", label: "Morning routine" },
+};
+
+let detectedHooks = new Set();
+
+function detectHooks(text) {
+  const lower = text.toLowerCase();
+  Object.entries(hookKeywords).forEach(([kw, val]) => {
+    if (lower.includes(kw)) detectedHooks.add(JSON.stringify(val));
+  });
+}
+
+function buildHookTags() {
+  const container = document.getElementById('hook-tags');
+  container.innerHTML = '';
+
+  const hooks = Array.from(detectedHooks).map(h => JSON.parse(h));
+
+  if (hooks.length === 0) {
+    // fallback defaults
+    hooks.push(
+      { emoji: "🌱", label: "Building better habits" },
+      { emoji: "📱", label: "Staying in touch" }
+    );
+  }
+
+  hooks.slice(0, 5).forEach(h => {
+    const tag = document.createElement('div');
+    tag.className = 'hook-tag';
+    tag.innerHTML = `${h.emoji} ${h.label}`;
+    container.appendChild(tag);
+  });
+}
+
+function addMsg(text, type, delay = 0) {
+  const messages = document.getElementById('chat-messages');
+  const typing = document.getElementById('typing');
+
+  setTimeout(() => {
+    const msg = document.createElement('div');
+    msg.className = `msg ${type}`;
+    msg.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">now</div>`;
+    messages.insertBefore(msg, typing);
+    messages.scrollTop = messages.scrollHeight;
+  }, delay);
+}
+
+function showTyping() {
+  const t = document.getElementById('typing');
+  t.classList.add('show');
+  const messages = document.getElementById('chat-messages');
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function hideTyping() {
+  document.getElementById('typing').classList.remove('show');
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMsg();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  addMsg(text, 'user');
+  detectHooks(text);
+  chatContext.push({ role: 'user', content: text });
+
+  isTyping = true;
+  document.getElementById('send-btn').disabled = true;
+
+  setTimeout(() => showTyping(), 300);
+
+  // After 3 user messages, transition to frequency screen
+  if (msgCount >= 3) {
+    setTimeout(() => {
+      hideTyping();
+      addMsg("I think I've got a good picture now. Let me show you what I picked up — and you can tell me how often to check in. 🌿", 'ai');
+      setTimeout(() => goTo('s-freq'), 1800);
+      isTyping = false;
+      document.getElementById('send-btn').disabled = false;
+    }, 1400);
+    msgCount++;
+    return;
+  }
+
+  // Claude API call
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are Nudge — a warm, casual AI companion that acts like a best friend checking in. Your job right now is to listen to what the user shares and gently draw out what's really on their mind — the things they keep meaning to do but don't, the small worries, the habits they're trying to build.
+
+Keep responses SHORT — max 2 sentences. Conversational, warm, no jargon. Use a casual tone like texting a friend. Ask one follow-up question. Don't be clinical. Don't list things. Just feel like a real person listening.
+
+After 3-4 exchanges, naturally transition toward saying you'll set up nudges for them based on what they shared.`,
+        messages: chatContext
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.content[0].text;
+    chatContext.push({ role: 'assistant', content: reply });
+
+    hideTyping();
+    addMsg(reply, 'ai');
+    msgCount++;
+
+  } catch (err) {
+    hideTyping();
+    const fallback = aiReplies[Math.min(msgCount, aiReplies.length - 1)];
+    addMsg(fallback, 'ai');
+    msgCount++;
+  }
+
+  isTyping = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+// ── FREQUENCY ──
+let selectedFreq = null;
+let selectedTime = null;
+
+function selectFreq(el, val) {
+  document.querySelectorAll('.freq-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFreq = val;
+  checkFreqReady();
+}
+
+function selectTime(el) {
+  document.querySelectorAll('.time-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTime = el.textContent;
+  checkFreqReady();
+}
+
+function checkFreqReady() {
+  document.getElementById('freq-done-btn').disabled = !(selectedFreq && selectedTime);
+}
+
+// ── NUDGE CARD ──
+function markDone() {
+  const btn = event.target;
+  btn.textContent = "Nailed it! 🎉";
+  btn.style.background = "#4A7C6F";
+  btn.disabled = true;
+}
+
+function snooze() {
+  const msg = document.getElementById('nudge-message');
+  msg.innerHTML = "No worries at all! I'll check back in tomorrow. You've got this. 🌿";
+  event.target.textContent = "Thanks 👍";
+  event.target.disabled = true;
+}
+
+function toggleLog(el) {
+  el.classList.toggle('done');
+  const check = el.querySelector('.log-check');
+  check.textContent = el.classList.contains('done') ? '✓' : '';
+}
+</script>
+</body>
+</html>
