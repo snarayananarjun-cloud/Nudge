@@ -1,751 +1,1125 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width,
-initial-scale=1,
-viewport-fit=cover">
-
+<meta charset="UTF-8" />
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover"
+/>
 <title>Nudge</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <style>
-
-*{
-box-sizing:border-box;
-margin:0;
-padding:0;
--webkit-tap-highlight-color:transparent;
-}
-
-:root{
-
---bg:#F7F4EF;
---surface:#FFFFFF;
---border:#E5E0D8;
---text:#1C1A17;
---muted:#8F877B;
-
---accent:#D46E3A;
---green:#4A7C6F;
-
---radius:18px;
-
---safe-top:env(safe-area-inset-top);
---safe-bottom:env(safe-area-inset-bottom);
-
-}
-
-html,body{
-
-height:100%;
-width:100%;
-
-font-family:'DM Sans',sans-serif;
-
-background:var(--bg);
-
-color:var(--text);
-
-overflow:hidden;
-
-}
-
-/* APP FULLSCREEN */
-
-.app{
-
-height:100dvh;
-
-width:100vw;
-
-display:flex;
-
-flex-direction:column;
-
-background:var(--bg);
-
-}
-
-/* SCREENS */
-
-.screen{
-
-position:absolute;
-
-inset:0;
-
-display:flex;
-
-flex-direction:column;
-
-background:var(--bg);
-
-transform:translateX(100%);
-
-transition:.35s ease;
-
-}
-
-.screen.active{
-
-transform:translateX(0);
-
-}
-
-.scroll{
-
-flex:1;
-
-overflow:auto;
-
--webkit-overflow-scrolling:touch;
-
-padding-bottom:120px;
-
-}
-
-/* INTRO */
-
-.intro{
-
-padding:
-
-calc(var(--safe-top) + 40px)
-
-24px
-
-calc(var(--safe-bottom) + 40px);
-
-display:flex;
-
-flex-direction:column;
-
-gap:22px;
-
-}
-
-.logo{
-
-font-size:44px;
-
-}
-
-.title{
-
-font-family:'Instrument Serif',serif;
-
-font-size:44px;
-
-line-height:1.05;
-
-}
-
-.title em{
-
-color:var(--accent);
-
-}
-
-.subtitle{
-
-font-size:16px;
-
-line-height:1.7;
-
-color:var(--muted);
-
-max-width:28ch;
-
-}
-
-.card{
-
-background:var(--surface);
-
-border:1px solid var(--border);
-
-border-radius:var(--radius);
-
-padding:16px;
-
-font-size:14px;
-
-line-height:1.5;
-
-}
-
-.btn{
-
-padding:16px;
-
-border:none;
-
-border-radius:14px;
-
-font-size:15px;
-
-cursor:pointer;
-
-}
-
-.btn.primary{
-
-background:var(--accent);
-
-color:white;
-
-}
-
-.btn.ghost{
-
-background:transparent;
-
-border:1px solid var(--border);
-
-}
-
-/* CHAT */
-
-.chat-header{
-
-padding:
-
-calc(var(--safe-top) + 12px)
-
-16px
-
-12px;
-
-border-bottom:1px solid var(--border);
-
-display:flex;
-
-align-items:center;
-
-gap:12px;
-
-}
-
-.avatar{
-
-width:38px;
-
-height:38px;
-
-border-radius:12px;
-
-background:var(--accent);
-
-display:flex;
-
-align-items:center;
-
-justify-content:center;
-
-font-size:18px;
-
-}
-
-.messages{
-
-flex:1;
-
-overflow:auto;
-
-display:flex;
-
-flex-direction:column;
-
-gap:12px;
-
-padding:16px;
-
-}
-
-.msg{
-
-max-width:80%;
-
-display:flex;
-
-flex-direction:column;
-
-gap:4px;
-
-font-size:15px;
-
-line-height:1.55;
-
-}
-
-.msg.ai{
-
-align-self:flex-start;
-
-}
-
-.msg.user{
-
-align-self:flex-end;
-
-}
-
-.bubble{
-
-padding:12px 14px;
-
-border-radius:16px;
-
-}
-
-.msg.ai .bubble{
-
-background:var(--surface);
-
-border:1px solid var(--border);
-
-}
-
-.msg.user .bubble{
-
-background:var(--accent);
-
-color:white;
-
-}
-
-.time{
-
-font-size:11px;
-
-color:var(--muted);
-
-}
-
-.input-area{
-
-padding:
-
-12px
-
-16px
-
-calc(var(--safe-bottom) + 12px);
-
-border-top:1px solid var(--border);
-
-display:flex;
-
-gap:8px;
-
-}
-
-textarea{
-
-flex:1;
-
-border:1px solid var(--border);
-
-border-radius:18px;
-
-padding:10px 14px;
-
-font-size:15px;
-
-resize:none;
-
-outline:none;
-
-}
-
-.send{
-
-width:40px;
-
-height:40px;
-
-border-radius:20px;
-
-background:var(--accent);
-
-color:white;
-
-border:none;
-
-cursor:pointer;
-
-}
-
-/* NUDGE */
-
-.nudge{
-
-padding:
-
-calc(var(--safe-top) + 20px)
-
-16px
-
-calc(var(--safe-bottom) + 20px);
-
-display:flex;
-
-flex-direction:column;
-
-gap:16px;
-
-}
-
-.nudge-card{
-
-background:white;
-
-border:1px solid var(--border);
-
-border-radius:20px;
-
-padding:18px;
-
-}
-
-.nudge-msg{
-
-font-family:'Instrument Serif',serif;
-
-font-size:22px;
-
-line-height:1.25;
-
-}
-
-.actions{
-
-display:flex;
-
-gap:8px;
-
-margin-top:12px;
-
-}
-
-.small{
-
-font-size:13px;
-
-color:var(--muted);
-
-}
-
-.nav{
-
-display:flex;
-
-justify-content:space-around;
-
-padding-bottom:calc(var(--safe-bottom) + 10px);
-
-}
-
-.nav button{
-
-border:none;
-
-background:none;
-
-font-size:13px;
-
-}
-
-</style>
-
-</head>
-
-<body>
-
-<div class="app">
-
-<!-- INTRO -->
-
-<div class="screen active" id="intro">
-
-<div class="scroll intro">
-
-<div class="logo">🌿</div>
-
-<div class="title">
-
-Meet <em>Nudge.</em>
-
-</div>
-
-<div class="subtitle">
-
-A quiet companion that checks in like a friend.
-
-</div>
-
-<div class="card">
-
-💬 Just talk
-
-</div>
-
-<div class="card">
-
-🧠 It remembers what matters
-
-</div>
-
-<div class="card">
-
-🌱 Gentle nudges
-
-</div>
-
-<button
-
-class="btn primary"
-
-onclick="goTo('chat')">
-
-Start
-
-</button>
-
-</div>
-
-</div>
-
-<!-- CHAT -->
-
-<div class="screen" id="chat">
-
-<div class="chat-header">
-
-<div class="avatar">🌿</div>
-
-<div>
-
-<strong>Nudge</strong>
-
-<div class="small">
-
-online
-
-</div>
-
-</div>
-
-</div>
-
-<div
-
-class="messages"
-
-id="messages">
-
-<div class="msg ai">
-
-<div class="bubble">
-
-Hey. What's been on your mind lately?
-
-</div>
-
-<div class="time">
-
-now
-
-</div>
-
-</div>
-
-</div>
-
-<div class="input-area">
-
-<textarea
-
-id="input"
-
-rows="1"
-
-placeholder="Type anything...">
-
-</textarea>
-
-<button
-
-class="send"
-
-onclick="sendMsg()">
-
-➤
-
-</button>
-
-</div>
-
-</div>
-
-<!-- NUDGE -->
-
-<div class="screen" id="nudge">
-
-<div class="scroll nudge">
-
-<div class="nudge-card">
-
-<div class="nudge-msg">
-
-You mentioned wanting to move more.
-
-Even a short walk counts today.
-
-</div>
-
-<div class="actions">
-
-<button class="btn primary">
-
-Done
-
-</button>
-
-<button class="btn ghost">
-
-Later
-
-</button>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="nav">
-
-<button onclick="goTo('chat')">
-
-Chat
-
-</button>
-
-<button onclick="goTo('nudge')">
-
-Today
-
-</button>
-
-</div>
-
-</div>
-
-</div>
-
-<script>
-
-<script>
-let isTyping = false;
-let replyIndex = 0;
-
-const fallbackReplies = [
-  "I hear you. Want to say a bit more about that?",
-  "That sounds like it's been sitting with you for a while.",
-  "Mm, okay. What's felt hardest about it lately?",
-  "Got you. Is this more about energy, motivation, or something else underneath?",
-  "That makes sense. What do you think has been getting in the way?",
-  "I'm with you. Has this been building up recently, or has it been around for a while?"
-];
-
-function goTo(id) {
-  document.querySelectorAll('.screen').forEach(screen => {
-    screen.classList.remove('active');
-  });
-  document.getElementById(id).classList.add('active');
-}
-
-function sendMsg() {
-  if (isTyping) return;
-
-  const input = document.getElementById('input');
-  const text = input.value.trim();
-  if (!text) return;
-
-  const container = document.getElementById('messages');
-
-  const userMsg = document.createElement('div');
-  userMsg.className = 'msg user';
-  userMsg.innerHTML = `
-    <div class="bubble">${escapeHtml(text)}</div>
-    <div class="time">now</div>
-  `;
-  container.appendChild(userMsg);
-
-  input.value = '';
-  input.style.height = 'auto';
-  container.scrollTop = container.scrollHeight;
-
-  isTyping = true;
-
-  const typingMsg = document.createElement('div');
-  typingMsg.className = 'msg ai';
-  typingMsg.id = 'typing-msg';
-  typingMsg.innerHTML = `
-    <div class="bubble">...</div>
-    <div class="time">now</div>
-  `;
-  container.appendChild(typingMsg);
-  container.scrollTop = container.scrollHeight;
-
-  setTimeout(() => {
-    const typingNode = document.getElementById('typing-msg');
-    if (typingNode) typingNode.remove();
-
-    const aiReply = fallbackReplies[replyIndex % fallbackReplies.length];
-    replyIndex++;
-
-    const aiMsg = document.createElement('div');
-    aiMsg.className = 'msg ai';
-    aiMsg.innerHTML = `
-      <div class="bubble">${aiReply}</div>
-      <div class="time">now</div>
-    `;
-    container.appendChild(aiMsg);
-    container.scrollTop = container.scrollHeight;
-
-    isTyping = false;
-  }, 900);
-}
-
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-document.getElementById('input').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    sendMsg();
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
   }
-});
 
-document.getElementById('input').addEventListener('input', function() {
-  this.style.height = 'auto';
-  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-});
+  :root {
+    --bg: #f7f4ef;
+    --surface: #ffffff;
+    --surface-2: #f1ede7;
+    --border: #e6e0d7;
+    --text: #1c1a17;
+    --muted: #8f877b;
+    --accent: #d46e3a;
+    --accent-soft: #fbf0e9;
+    --green: #4a7c6f;
+    --green-soft: #eaf2ef;
+    --shadow: 0 10px 30px rgba(28, 26, 23, 0.08);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --radius-xl: 22px;
+    --radius-lg: 18px;
+    --radius-md: 14px;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "DM Sans", sans-serif;
+  }
+
+  body {
+    display: block;
+  }
+
+  .app {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at top, rgba(255,255,255,0.8), transparent 35%),
+      linear-gradient(180deg, #f8f5f0 0%, #f6f2eb 100%);
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    transform: translateX(100%);
+    transition: transform 0.34s cubic-bezier(.22,.9,.24,1);
+  }
+
+  .screen.active {
+    transform: translateX(0);
+  }
+
+  .screen.exit-left {
+    transform: translateX(-24%);
+  }
+
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  button,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    border: none;
+    cursor: pointer;
+  }
+
+  .primary-btn,
+  .ghost-btn,
+  .send-btn,
+  .freq-option,
+  .time-chip,
+  .notif-action,
+  .nav-item {
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .primary-btn:active,
+  .ghost-btn:active,
+  .send-btn:active,
+  .freq-option:active,
+  .time-chip:active,
+  .notif-action:active,
+  .nav-item:active {
+    transform: scale(0.985);
+  }
+
+  .primary-btn {
+    width: 100%;
+    min-height: 52px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .primary-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .ghost-btn {
+    width: 100%;
+    min-height: 50px;
+    padding: 15px 18px;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .intro {
+    min-height: 100dvh;
+    padding: calc(var(--safe-top) + 26px) 24px calc(var(--safe-bottom) + 28px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .intro-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ea9365, #d46e3a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: var(--shadow);
+  }
+
+  .intro-title {
+    font-family: "Instrument Serif", serif;
+    font-size: clamp(42px, 11vw, 54px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+
+  .intro-title em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .intro-sub {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 30ch;
+  }
+
+  .intro-cards {
+    display: grid;
+    gap: 12px;
+  }
+
+  .intro-card {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .intro-card-icon {
+    font-size: 22px;
+    line-height: 1;
+    margin-top: 1px;
+  }
+
+  .intro-card strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .intro-card p {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .button-stack {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .chat-screen {
+    min-height: 100dvh;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(247, 244, 239, 0.94);
+    backdrop-filter: blur(18px);
+    flex-shrink: 0;
+  }
+
+  .avatar,
+  .notif-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ea9365, #d46e3a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(212, 110, 58, 0.16);
+  }
+
+  .chat-header strong,
+  .notif-app {
+    display: block;
+    font-size: 15px;
+  }
+
+  .chat-header span {
+    font-size: 12px;
+    color: var(--green);
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 14px 24px;
+    scrollbar-width: none;
+  }
+
+  .chat-messages::-webkit-scrollbar {
+    display: none;
+  }
+
+  .msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 84%;
+    animation: fadeUp 0.22s ease;
+  }
+
+  .msg.ai {
+    align-self: flex-start;
+  }
+
+  .msg.user {
+    align-self: flex-end;
+  }
+
+  .msg-bubble {
+    padding: 12px 15px;
+    border-radius: 20px;
+    font-size: 15px;
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  .msg.ai .msg-bubble {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 8px;
+    box-shadow: var(--shadow);
+  }
+
+  .msg.user .msg-bubble {
+    background: var(--accent);
+    color: white;
+    border-bottom-right-radius: 8px;
+  }
+
+  .msg-time {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 6px;
+  }
+
+  .msg.user .msg-time {
+    text-align: right;
+  }
+
+  .typing-indicator {
+    align-self: flex-start;
+    display: none;
+    gap: 5px;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 20px;
+    border-bottom-left-radius: 8px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .typing-indicator.show {
+    display: inline-flex;
+  }
+
+  .typing-indicator span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: pulse 1.15s infinite ease-in-out;
+  }
+
+  .typing-indicator span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.3s; }
+
+  .composer {
+    padding: 10px 14px calc(var(--safe-bottom) + 12px);
+    background: linear-gradient(180deg, rgba(247,244,239,0.2) 0%, rgba(247,244,239,0.95) 26%);
+    backdrop-filter: blur(16px);
+    flex-shrink: 0;
+  }
+
+  .composer-inner {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .chat-input {
+    flex: 1;
+    min-height: 42px;
+    max-height: 120px;
+    resize: none;
+    border: none;
+    background: transparent;
+    outline: none;
+    padding: 10px 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .chat-input::placeholder {
+    color: var(--muted);
+  }
+
+  .send-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .send-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .freq {
+    min-height: 100dvh;
+    padding: calc(var(--safe-top) + 24px) 18px calc(var(--safe-bottom) + 26px);
+  }
+
+  .section-head h2 {
+    font-family: "Instrument Serif", serif;
+    font-size: 34px;
+    line-height: 1.08;
+    margin-bottom: 10px;
+  }
+
+  .section-head p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .hook-card {
+    margin-top: 22px;
+    margin-bottom: 24px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(212, 110, 58, 0.16);
+    border-radius: 20px;
+    padding: 16px;
+  }
+
+  .hook-card-label,
+  .mini-log-title,
+  .nudge-day-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hook-tags {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hook-tag {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(212, 110, 58, 0.14);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .freq-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .freq-option {
+    text-align: left;
+    background: rgba(255,255,255,0.8);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .freq-option.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .freq-option-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  .freq-option-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .freq-option-sub {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .time-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .time-chip {
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: rgba(255,255,255,0.76);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .time-chip.selected {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .nudge {
+    min-height: 100dvh;
+    padding: calc(var(--safe-top) + 20px) 16px calc(var(--safe-bottom) + 20px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .notif-card,
+  .streak-card,
+  .mini-log {
+    background: rgba(255,255,255,0.86);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .notif-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .notif-time {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .notif-msg {
+    font-family: "Instrument Serif", serif;
+    font-size: 26px;
+    line-height: 1.14;
+    margin-bottom: 16px;
+  }
+
+  .notif-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .notif-action {
+    min-height: 46px;
+    border-radius: 14px;
+    font-weight: 600;
+  }
+
+  .notif-action.primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .notif-action.secondary {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .streak-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--green-soft);
+  }
+
+  .streak-icon {
+    font-size: 28px;
+  }
+
+  .streak-text strong {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .streak-text span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .mini-log {
+    padding-bottom: 8px;
+  }
+
+  .mini-log-title {
+    margin-bottom: 10px;
+  }
+
+  .log-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .log-item:last-child {
+    border-bottom: none;
+  }
+
+  .log-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+
+  .log-item.done .log-check {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  .log-item.done .log-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .bottom-nav {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-top: 6px;
+  }
+
+  .nav-item {
+    min-height: 60px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.72);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    opacity: 0.55;
+  }
+
+  .nav-item.active {
+    opacity: 1;
+    background: white;
+  }
+
+  .nav-item span:first-child {
+    font-size: 20px;
+  }
+
+  .nav-item span:last-child {
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 60%, 100% { transform: scale(0.72); opacity: 0.35; }
+    30% { transform: scale(1); opacity: 1; }
+  }
+
+  @media (min-width: 768px) {
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 30px 80px rgba(0,0,0,0.12);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Intro -->
+  <section class="screen active" id="s-intro">
+    <div class="scroll intro">
+      <div class="intro-icon">🌿</div>
+
+      <div>
+        <h1 class="intro-title">Meet <em>Nudge.</em></h1>
+        <p class="intro-sub">
+          A quiet companion that checks in like a real friend would — warm, curious, and actually paying attention.
+        </p>
+      </div>
+
+      <div class="intro-cards">
+        <div class="intro-card">
+          <div class="intro-card-icon">💬</div>
+          <div>
+            <strong>Just talk</strong>
+            <p>No forms. No categories. Just say what’s been on your mind.</p>
+          </div>
+        </div>
+
+        <div class="intro-card">
+          <div class="intro-card-icon">🧠</div>
+          <div>
+            <strong>It notices what matters</strong>
+            <p>Nudge picks up on patterns gently, without feeling robotic.</p>
+          </div>
+        </div>
+
+        <div class="intro-card">
+          <div class="intro-card-icon">🌱</div>
+          <div>
+            <strong>It follows up</strong>
+            <p>Small personal nudges instead of loud reminders.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-stack">
+        <button class="primary-btn" onclick="goTo('s-chat')">Start talking</button>
+        <button class="ghost-btn" onclick="goTo('s-nudge')">Preview a nudge</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chat -->
+  <section class="screen" id="s-chat">
+    <div class="chat-screen">
+      <div class="chat-header">
+        <div class="avatar">🌿</div>
+        <div>
+          <strong>Nudge</strong>
+          <span>● here with you</span>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg ai">
+          <div class="msg-bubble">Hey. No pressure here — what’s been sitting with you lately?</div>
+          <div class="msg-time">now</div>
+        </div>
+
+        <div class="typing-indicator" id="typing">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="composer-inner">
+          <textarea
+            class="chat-input"
+            id="chat-input"
+            rows="1"
+            placeholder="Type anything..."
+          ></textarea>
+          <button class="send-btn" id="send-btn" type="button">➤</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frequency -->
+  <section class="screen" id="s-freq">
+    <div class="scroll freq">
+      <div class="section-head">
+        <h2>Here’s what I’m picking up.</h2>
+        <p>I can check in on these in a way that feels light. What rhythm feels right?</p>
+      </div>
+
+      <div class="hook-card">
+        <div class="hook-card-label">Things on your mind</div>
+        <div class="hook-tags" id="hook-tags"></div>
+      </div>
+
+      <div class="label">How often should I check in?</div>
+      <div class="freq-options">
+        <button class="freq-option" type="button" onclick="selectFreq(this, 'daily')">
+          <div class="freq-option-icon">☀️</div>
+          <div class="freq-option-title">Every day</div>
+          <div class="freq-option-sub">A small daily nudge</div>
+        </button>
+
+        <button class="freq-option" type="button" onclick="selectFreq(this, 'twice')">
+          <div class="freq-option-icon">⚡</div>
+          <div class="freq-option-title">Twice a week</div>
+          <div class="freq-option-sub">Just enough to stay present</div>
+        </button>
+
+        <button class="freq-option" type="button" onclick="selectFreq(this, 'weekly')">
+          <div class="freq-option-icon">📅</div>
+          <div class="freq-option-title">Weekly</div>
+          <div class="freq-option-sub">One proper check-in</div>
+        </button>
+
+        <button class="freq-option" type="button" onclick="selectFreq(this, 'random')">
+          <div class="freq-option-icon">🎲</div>
+          <div class="freq-option-title">Surprise me</div>
+          <div class="freq-option-sub">Keep it loose</div>
+        </button>
+      </div>
+
+      <div class="label">What time usually feels best?</div>
+      <div class="time-options">
+        <button class="time-chip" type="button" onclick="selectTime(this)">Morning</button>
+        <button class="time-chip" type="button" onclick="selectTime(this)">Afternoon</button>
+        <button class="time-chip" type="button" onclick="selectTime(this)">Evening</button>
+        <button class="time-chip" type="button" onclick="selectTime(this)">Anytime</button>
+      </div>
+
+      <button class="primary-btn" id="freq-done-btn" onclick="goTo('s-nudge')" disabled>
+        Set my nudges
+      </button>
+    </div>
+  </section>
+
+  <!-- Nudge -->
+  <section class="screen" id="s-nudge">
+    <div class="nudge">
+      <div class="nudge-day-label">Today · Your nudge</div>
+
+      <div class="notif-card">
+        <div class="notif-header">
+          <div class="notif-avatar">🌿</div>
+          <div class="notif-app">Nudge</div>
+          <div class="notif-time">now</div>
+        </div>
+
+        <div class="notif-msg" id="nudge-message">
+          You mentioned staying in touch has felt harder lately. Want to send one small message today — even just “thinking of you”?
+        </div>
+
+        <div class="notif-actions">
+          <button class="notif-action primary" type="button" onclick="markDone(event)">Yeah, done</button>
+          <button class="notif-action secondary" type="button" onclick="snooze(event)">Later today</button>
+        </div>
+      </div>
+
+      <div class="streak-card">
+        <div class="streak-icon">🔥</div>
+        <div class="streak-text">
+          <strong>3-day streak</strong>
+          <span>You’ve been showing up. That counts.</span>
+        </div>
+      </div>
+
+      <div class="mini-log">
+        <div class="mini-log-title">This week</div>
+
+        <div class="log-item" onclick="toggleLog(this)">
+          <div class="log-check"></div>
+          <span class="log-text">Texted a friend back</span>
+        </div>
+
+        <div class="log-item done" onclick="toggleLog(this)">
+          <div class="log-check">✓</div>
+          <span class="log-text">Saved €50 this week</span>
+        </div>
+
+        <div class="log-item" onclick="toggleLog(this)">
+          <div class="log-check"></div>
+          <span class="log-text">Went for a walk</span>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item" type="button" onclick="goTo('s-chat'); setNav(this)">
+          <span>💬</span><span>Chat</span>
+        </button>
+
+        <button class="nav-item active" type="button" onclick="goTo('s-nudge'); setNav(this)">
+          <span>🌿</span><span>Today</span>
+        </button>
+
+        <button class="nav-item" type="button" onclick="setNav(this)">
+          <span>📊</span><span>Progress</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const screens = Array.from(document.querySelectorAll(".screen"));
+  const chatMessages = document.getElementById("chat-messages");
+  const typing = document.getElementById("typing");
+  const input = document.getElementById("chat-input");
+  const sendBtn = document.getElementById("send-btn");
+  const hookTags = document.getElementById("hook-tags");
+  const freqDoneBtn = document.getElementById("freq-done-btn");
+
+  let isTyping = false;
+  let userTurns = 0;
+  let selectedFreq = null;
+  let selectedTime = null;
+  const detectedHooks = new Set();
+
+  const hookKeywords = {
+    gym: { emoji: "🏋️", label: "Getting to the gym" },
+    exercise: { emoji: "🏃", label: "Moving more" },
+    workout: { emoji: "💪", label: "Workouts" },
+    run: { emoji: "🏃", label: "Running" },
+    sleep: { emoji: "😴", label: "Better sleep" },
+    money: { emoji: "💰", label: "Saving money" },
+    save: { emoji: "💰", label: "Saving more" },
+    saving: { emoji: "💰", label: "Savings habits" },
+    spend: { emoji: "💸", label: "Spending less" },
+    friend: { emoji: "👫", label: "Staying in touch" },
+    friends: { emoji: "👫", label: "Catching up with friends" },
+    text: { emoji: "📱", label: "Texting people back" },
+    call: { emoji: "📞", label: "Calling loved ones" },
+    family: { emoji: "❤️", label: "Family check-ins" },
+    read: { emoji: "📚", label: "Reading more" },
+    book: { emoji: "📖", label: "Finishing books" },
+    eat: { emoji: "🥗", label: "Eating better" },
+    breakfast: { emoji: "🍳", label: "Eating breakfast" },
+    water: { emoji: "💧", label: "Drinking water" },
+    stress: { emoji: "😮‍💨", label: "Managing stress" },
+    work: { emoji: "💼", label: "Work focus" },
+    job: { emoji: "💼", label: "Job search" },
+    apply: { emoji: "📋", label: "Applying for jobs" },
+    study: { emoji: "📝", label: "Studying" },
+    learn: { emoji: "🎓", label: "Learning something new" },
+    walk: { emoji: "🚶", label: "Daily walks" },
+    morning: { emoji: "🌅", label: "Morning routine" }
+  };
+
+  const scriptedReplies = [
+    "That sounds real. What part of that has been the hardest lately?",
+    "Mm, okay — has that been building up for a while, or is it more of a recent thing?",
+    "I’m getting the shape of it now. Is there anything else underneath that too?",
+    "I think I’ve got a good feel for what matters here. Want me to turn this into a few gentle nudges for you?"
+  ];
+
+  function goTo(id) {
+    const current = document.querySelector(".screen.active");
+    const next = document.getElementById(id);
+    if (!next || current === next) return;
+
+    if (current) current.classList.add("exit-left");
+    next.classList.add("active");
+
+    setTimeout(() => {
+      if (current) current.classList.remove("active", "exit-left");
+      if (id === "s-freq") buildHookTags();
+    }, 340);
+  }
+
+  function setNav(el) {
+    document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
+    el.classList.add("active");
+  }
+
+  function autoResize(el) {
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 120) + "px";
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function detectHooks(text) {
+    const lower = text.toLowerCase();
+    Object.entries(hookKeywords).forEach(([keyword, value]) => {
+      if (lower.includes(keyword)) {
+        detectedHooks.add(JSON.stringify(value));
+      }
+    });
+  }
+
+  function buildHookTags() {
+    hookTags.innerHTML = "";
+
+    const hooks = Array.from(detectedHooks).map((item) => JSON.parse(item));
+    const fallback = [
+      { emoji: "🌱", label: "Building better habits" },
+      { emoji: "💬", label: "Staying in touch" }
+    ];
+
+    (hooks.length ? hooks : fallback).slice(0, 5).forEach((hook) => {
+      const tag = document.createElement("div");
+      tag.className = "hook-tag";
+      tag.textContent = `${hook.emoji} ${hook.label}`;
+      hookTags.appendChild(tag);
+    });
+  }
+
+  function addMessage(text, type) {
+    const msg = document.createElement("div");
+    msg.className = `msg ${type}`;
+    msg.innerHTML = `
+      <div class="msg-bubble">${escapeHtml(text)}</div>
+      <div class="msg-time">now</div>
+    `;
+    chatMessages.insertBefore(msg, typing);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function showTyping() {
+    typing.classList.add("show");
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function hideTyping() {
+    typing.classList.remove("show");
+  }
+
+  function sendMsg() {
+    const text = input.value.trim();
+    if (!text || isTyping) return;
+
+    addMessage(text, "user");
+    detectHooks(text);
+
+    input.value = "";
+    input.style.height = "42px";
+
+    isTyping = true;
+    sendBtn.disabled = true;
+    showTyping();
+
+    setTimeout(() => {
+      hideTyping();
+
+      const reply = scriptedReplies[Math.min(userTurns, scriptedReplies.length - 1)];
+      addMessage(reply, "ai");
+
+      userTurns += 1;
+      isTyping = false;
+      sendBtn.disabled = false;
+
+      if (userTurns >= 4) {
+        setTimeout(() => goTo("s-freq"), 900);
+      }
+    }, 900);
+  }
+
+  function selectFreq(el, value) {
+    document.querySelectorAll(".freq-option").forEach((item) => item.classList.remove("selected"));
+    el.classList.add("selected");
+    selectedFreq = value;
+    updateFreqButton();
+  }
+
+  function selectTime(el) {
+    document.querySelectorAll(".time-chip").forEach((item) => item.classList.remove("selected"));
+    el.classList.add("selected");
+    selectedTime = el.textContent;
+    updateFreqButton();
+  }
+
+  function updateFreqButton() {
+    freqDoneBtn.disabled = !(selectedFreq && selectedTime);
+  }
+
+  function markDone(event) {
+    const button = event.currentTarget;
+    button.textContent = "Nice one ✨";
+    button.disabled = true;
+  }
+
+  function snooze(event) {
+    document.getElementById("nudge-message").textContent =
+      "All good. I’ll circle back later — no guilt attached.";
+    const button = event.currentTarget;
+    button.textContent = "Thanks";
+    button.disabled = true;
+  }
+
+  function toggleLog(el) {
+    el.classList.toggle("done");
+    const check = el.querySelector(".log-check");
+    check.textContent = el.classList.contains("done") ? "✓" : "";
+  }
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMsg();
+    }
+  });
+
+  input.addEventListener("input", (e) => {
+    autoResize(e.target);
+  });
+
+  sendBtn.addEventListener("click", sendMsg);
 </script>
-
-</script>
-
 </body>
-
 </html>
