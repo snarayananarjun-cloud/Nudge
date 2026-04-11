@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 
 <meta charset="UTF-8">
@@ -23,275 +24,442 @@ padding:0;
 }
 
 :root{
+
 --bg:#F7F4EF;
 --surface:#FFFFFF;
 --border:#E5E0D8;
 --text:#1C1A17;
 --muted:#8F877B;
+
 --accent:#D46E3A;
 --green:#4A7C6F;
+
 --radius:18px;
 
 --safe-top:env(safe-area-inset-top);
 --safe-bottom:env(safe-area-inset-bottom);
+
 }
 
 html,body{
+
 height:100%;
 width:100%;
+
 font-family:'DM Sans',sans-serif;
+
 background:var(--bg);
+
 color:var(--text);
+
 overflow:hidden;
+
 }
+
+/* APP FULLSCREEN */
 
 .app{
+
 height:100dvh;
+
 width:100vw;
+
 display:flex;
+
 flex-direction:column;
+
 background:var(--bg);
+
 }
 
-/* screens */
+/* SCREENS */
 
 .screen{
+
 position:absolute;
+
 inset:0;
+
 display:flex;
+
 flex-direction:column;
+
 background:var(--bg);
+
 transform:translateX(100%);
+
 transition:.35s ease;
+
 }
 
 .screen.active{
-transform:translateX(0);
-}
 
-.screen.exit{
-transform:translateX(-20%);
+transform:translateX(0);
+
 }
 
 .scroll{
+
 flex:1;
+
 overflow:auto;
+
 -webkit-overflow-scrolling:touch;
+
 padding-bottom:120px;
+
 }
 
-/* intro */
+/* INTRO */
 
 .intro{
+
 padding:
+
 calc(var(--safe-top) + 40px)
+
 24px
+
 calc(var(--safe-bottom) + 40px);
 
 display:flex;
+
 flex-direction:column;
+
 gap:22px;
+
 }
 
 .logo{
+
 font-size:44px;
+
 }
 
 .title{
+
 font-family:'Instrument Serif',serif;
+
 font-size:44px;
+
 line-height:1.05;
+
 }
 
 .title em{
+
 color:var(--accent);
+
 }
 
 .subtitle{
+
 font-size:16px;
+
 line-height:1.7;
+
 color:var(--muted);
-max-width:30ch;
+
+max-width:28ch;
+
 }
 
 .card{
+
 background:var(--surface);
+
 border:1px solid var(--border);
+
 border-radius:var(--radius);
+
 padding:16px;
+
 font-size:14px;
+
 line-height:1.5;
+
 }
 
 .btn{
+
 padding:16px;
+
 border:none;
+
 border-radius:14px;
+
 font-size:15px;
+
 cursor:pointer;
+
 }
 
 .btn.primary{
+
 background:var(--accent);
+
 color:white;
+
 }
 
 .btn.ghost{
+
 background:transparent;
+
 border:1px solid var(--border);
+
 }
 
-/* chat */
+/* CHAT */
 
 .chat-header{
+
 padding:
+
 calc(var(--safe-top) + 12px)
+
 16px
+
 12px;
 
 border-bottom:1px solid var(--border);
 
 display:flex;
+
 align-items:center;
+
 gap:12px;
+
 }
 
 .avatar{
+
 width:38px;
+
 height:38px;
+
 border-radius:12px;
+
 background:var(--accent);
+
 display:flex;
+
 align-items:center;
+
 justify-content:center;
+
 font-size:18px;
+
 }
 
 .messages{
+
 flex:1;
+
 overflow:auto;
+
 display:flex;
+
 flex-direction:column;
+
 gap:12px;
+
 padding:16px;
+
 }
 
 .msg{
+
 max-width:80%;
+
 display:flex;
+
 flex-direction:column;
+
 gap:4px;
+
 font-size:15px;
+
 line-height:1.55;
+
 }
 
 .msg.ai{
+
 align-self:flex-start;
+
 }
 
 .msg.user{
+
 align-self:flex-end;
+
 }
 
 .bubble{
+
 padding:12px 14px;
+
 border-radius:16px;
+
 }
 
 .msg.ai .bubble{
+
 background:var(--surface);
+
 border:1px solid var(--border);
+
 }
 
 .msg.user .bubble{
+
 background:var(--accent);
+
 color:white;
+
 }
 
 .time{
+
 font-size:11px;
+
 color:var(--muted);
+
 }
 
 .input-area{
+
 padding:
+
 12px
+
 16px
+
 calc(var(--safe-bottom) + 12px);
 
 border-top:1px solid var(--border);
 
 display:flex;
+
 gap:8px;
+
 }
 
 textarea{
+
 flex:1;
+
 border:1px solid var(--border);
+
 border-radius:18px;
+
 padding:10px 14px;
+
 font-size:15px;
+
 resize:none;
+
 outline:none;
+
 }
 
 .send{
+
 width:40px;
+
 height:40px;
+
 border-radius:20px;
+
 background:var(--accent);
+
 color:white;
+
 border:none;
+
 cursor:pointer;
+
 }
 
-/* nudge */
+/* NUDGE */
 
 .nudge{
+
 padding:
+
 calc(var(--safe-top) + 20px)
+
 16px
+
 calc(var(--safe-bottom) + 20px);
 
 display:flex;
+
 flex-direction:column;
+
 gap:16px;
+
 }
 
 .nudge-card{
+
 background:white;
+
 border:1px solid var(--border);
+
 border-radius:20px;
+
 padding:18px;
+
 }
 
 .nudge-msg{
+
 font-family:'Instrument Serif',serif;
+
 font-size:22px;
+
 line-height:1.25;
+
 }
 
 .actions{
+
 display:flex;
+
 gap:8px;
+
 margin-top:12px;
+
 }
 
 .small{
+
 font-size:13px;
+
 color:var(--muted);
+
 }
 
 .nav{
+
 display:flex;
+
 justify-content:space-around;
+
 padding-bottom:calc(var(--safe-bottom) + 10px);
+
 }
 
 .nav button{
+
 border:none;
+
 background:none;
+
 font-size:13px;
+
 }
 
 </style>
@@ -302,7 +470,7 @@ font-size:13px;
 
 <div class="app">
 
-<!-- intro -->
+<!-- INTRO -->
 
 <div class="screen active" id="intro">
 
@@ -310,33 +478,51 @@ font-size:13px;
 
 <div class="logo">🌿</div>
 
-<div class="title">Meet <em>Nudge.</em></div>
+<div class="title">
+
+Meet <em>Nudge.</em>
+
+</div>
 
 <div class="subtitle">
-A quiet companion that checks in like a real friend.
+
+A quiet companion that checks in like a friend.
+
 </div>
 
 <div class="card">
+
 💬 Just talk
+
 </div>
 
 <div class="card">
+
 🧠 It remembers what matters
+
 </div>
 
 <div class="card">
+
 🌱 Gentle nudges
+
 </div>
 
-<button class="btn primary" onclick="goTo('chat')">
+<button
+
+class="btn primary"
+
+onclick="goTo('chat')">
+
 Start
+
 </button>
 
 </div>
 
 </div>
 
-<!-- chat -->
+<!-- CHAT -->
 
 <div class="screen" id="chat">
 
@@ -348,21 +534,35 @@ Start
 
 <strong>Nudge</strong>
 
-<div class="small">online</div>
+<div class="small">
+
+online
 
 </div>
 
 </div>
 
-<div class="messages" id="messages">
+</div>
+
+<div
+
+class="messages"
+
+id="messages">
 
 <div class="msg ai">
 
 <div class="bubble">
+
 Hey. What's been on your mind lately?
+
 </div>
 
-<div class="time">now</div>
+<div class="time">
+
+now
+
+</div>
 
 </div>
 
@@ -370,21 +570,31 @@ Hey. What's been on your mind lately?
 
 <div class="input-area">
 
-<textarea id="input"
+<textarea
+
+id="input"
+
 rows="1"
+
 placeholder="Type anything...">
+
 </textarea>
 
-<button class="send"
+<button
+
+class="send"
+
 onclick="sendMsg()">
+
 ➤
+
 </button>
 
 </div>
 
 </div>
 
-<!-- nudge -->
+<!-- NUDGE -->
 
 <div class="screen" id="nudge">
 
@@ -396,18 +606,22 @@ onclick="sendMsg()">
 
 You mentioned wanting to move more.
 
-Even a short walk today counts.
+Even a short walk counts today.
 
 </div>
 
 <div class="actions">
 
 <button class="btn primary">
+
 Done
+
 </button>
 
 <button class="btn ghost">
+
 Later
+
 </button>
 
 </div>
@@ -419,11 +633,15 @@ Later
 <div class="nav">
 
 <button onclick="goTo('chat')">
+
 Chat
+
 </button>
 
 <button onclick="goTo('nudge')">
+
 Today
+
 </button>
 
 </div>
@@ -436,43 +654,67 @@ Today
 
 function goTo(id){
 
-const current=document.querySelector('.screen.active');
+document
 
-const next=document.getElementById(id);
+.querySelectorAll('.screen')
 
-current.classList.remove('active');
+.forEach(s=>
 
-next.classList.add('active');
+s.classList.remove('active')
+
+)
+
+document
+
+.getElementById(id)
+
+.classList.add('active')
 
 }
 
 function sendMsg(){
 
-const input=document.getElementById('input');
+const input=
 
-const text=input.value.trim();
+document.getElementById('input')
 
-if(!text)return;
+const text=
 
-const container=document.getElementById('messages');
+input.value.trim()
 
-const msg=document.createElement('div');
+if(!text)return
 
-msg.className='msg user';
+const container=
+
+document.getElementById('messages')
+
+const msg=
+
+document.createElement('div')
+
+msg.className='msg user'
 
 msg.innerHTML=`
 
-<div class="bubble">${text}</div>
+<div class="bubble">
 
-<div class="time">now</div>
+${text}
 
-`;
+</div>
 
-container.appendChild(msg);
+<div class="time">
 
-input.value='';
+now
 
-container.scrollTop=999999;
+</div>
+
+`
+
+container.appendChild(msg)
+
+input.value=''
+
+container.scrollTop=999999
 
 }
 
