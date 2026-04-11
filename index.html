@@ -652,71 +652,97 @@ Today
 
 <script>
 
-function goTo(id){
+<script>
+let isTyping = false;
+let replyIndex = 0;
 
-document
+const fallbackReplies = [
+  "I hear you. Want to say a bit more about that?",
+  "That sounds like it's been sitting with you for a while.",
+  "Mm, okay. What's felt hardest about it lately?",
+  "Got you. Is this more about energy, motivation, or something else underneath?",
+  "That makes sense. What do you think has been getting in the way?",
+  "I'm with you. Has this been building up recently, or has it been around for a while?"
+];
 
-.querySelectorAll('.screen')
-
-.forEach(s=>
-
-s.classList.remove('active')
-
-)
-
-document
-
-.getElementById(id)
-
-.classList.add('active')
-
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(screen => {
+    screen.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
 }
 
-function sendMsg(){
+function sendMsg() {
+  if (isTyping) return;
 
-const input=
+  const input = document.getElementById('input');
+  const text = input.value.trim();
+  if (!text) return;
 
-document.getElementById('input')
+  const container = document.getElementById('messages');
 
-const text=
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.innerHTML = `
+    <div class="bubble">${escapeHtml(text)}</div>
+    <div class="time">now</div>
+  `;
+  container.appendChild(userMsg);
 
-input.value.trim()
+  input.value = '';
+  input.style.height = 'auto';
+  container.scrollTop = container.scrollHeight;
 
-if(!text)return
+  isTyping = true;
 
-const container=
+  const typingMsg = document.createElement('div');
+  typingMsg.className = 'msg ai';
+  typingMsg.id = 'typing-msg';
+  typingMsg.innerHTML = `
+    <div class="bubble">...</div>
+    <div class="time">now</div>
+  `;
+  container.appendChild(typingMsg);
+  container.scrollTop = container.scrollHeight;
 
-document.getElementById('messages')
+  setTimeout(() => {
+    const typingNode = document.getElementById('typing-msg');
+    if (typingNode) typingNode.remove();
 
-const msg=
+    const aiReply = fallbackReplies[replyIndex % fallbackReplies.length];
+    replyIndex++;
 
-document.createElement('div')
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'msg ai';
+    aiMsg.innerHTML = `
+      <div class="bubble">${aiReply}</div>
+      <div class="time">now</div>
+    `;
+    container.appendChild(aiMsg);
+    container.scrollTop = container.scrollHeight;
 
-msg.className='msg user'
-
-msg.innerHTML=`
-
-<div class="bubble">
-
-${text}
-
-</div>
-
-<div class="time">
-
-now
-
-</div>
-
-`
-
-container.appendChild(msg)
-
-input.value=''
-
-container.scrollTop=999999
-
+    isTyping = false;
+  }, 900);
 }
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+document.getElementById('input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMsg();
+  }
+});
+
+document.getElementById('input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+</script>
 
 </script>
 
