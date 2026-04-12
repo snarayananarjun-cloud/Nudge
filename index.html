@@ -7,366 +7,119 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
     :root {
-      --bg: #f7f4ef;
-      --surface: #ffffff;
-      --surface2: #f2ede7;
-      --border: #e7e1d8;
-      --text: #1d1a16;
-      --muted: #8f877b;
-      --accent: #d46e3a;
-      --accent-soft: #fbf0e9;
-      --accent-border: rgba(212,110,58,0.18);
-      --green: #4a7c6f;
-      --green-soft: #e9f2ef;
-      --shadow-sm: 0 2px 8px rgba(28,26,23,0.06);
-      --shadow: 0 8px 24px rgba(28,26,23,0.09);
-      --rl: var(--radius-lg, 18px);
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
+      --bg: #f7f4ef; --surface: #ffffff; --surface2: #f2ede7; --border: #e7e1d8;
+      --text: #1d1a16; --muted: #8f877b; --accent: #d46e3a; --accent-soft: #fbf0e9;
+      --accent-border: rgba(212,110,58,0.18); --green: #4a7c6f; --green-soft: #e9f2ef;
+      --shadow-sm: 0 2px 8px rgba(28,26,23,0.06); --shadow: 0 8px 24px rgba(28,26,23,0.09);
+      --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
     }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+    .app { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(160deg, #faf8f4 0%, #f5f1ea 100%); }
 
-    html, body {
-      width: 100%; height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .app {
-      position: fixed; inset: 0;
-      overflow: hidden;
-      background: linear-gradient(160deg, #faf8f4 0%, #f5f1ea 100%);
-    }
-
-    /* Screens */
-    .screen {
-      position: absolute; inset: 0;
-      display: flex; flex-direction: column;
-      transform: translateX(100%);
-      transition: transform 0.34s cubic-bezier(.22,.9,.24,1);
-      will-change: transform;
-      overflow: hidden;
-    }
+    .screen { position: absolute; inset: 0; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.34s cubic-bezier(.22,.9,.24,1); will-change: transform; overflow: hidden; }
     .screen.active { transform: translateX(0); }
-
-    .scroll {
-      flex: 1; overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      overscroll-behavior: contain;
-    }
+    .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior: contain; }
     .scroll::-webkit-scrollbar { display: none; }
 
-    /* Buttons */
     button, textarea { font: inherit; border: none; cursor: pointer; }
-
-    .primary-btn {
-      width: 100%; min-height: 54px; padding: 0 20px;
-      border-radius: 18px; background: var(--accent); color: #fff;
-      font-size: 15px; font-weight: 600; letter-spacing: 0.01em;
-      transition: opacity 0.15s, transform 0.12s;
-    }
+    .primary-btn { width: 100%; min-height: 54px; padding: 0 20px; border-radius: 18px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; transition: opacity 0.15s, transform 0.12s; }
     .primary-btn:active { transform: scale(0.98); opacity: 0.9; }
     .primary-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
-
-    .ghost-btn {
-      width: 100%; min-height: 52px; padding: 0 20px;
-      border-radius: 18px; background: rgba(255,255,255,0.7);
-      color: var(--muted); border: 1px solid var(--border);
-      font-size: 15px; transition: opacity 0.15s, transform 0.12s;
-    }
+    .ghost-btn { width: 100%; min-height: 52px; padding: 0 20px; border-radius: 18px; background: rgba(255,255,255,0.7); color: var(--muted); border: 1px solid var(--border); font-size: 15px; transition: opacity 0.15s, transform 0.12s; }
     .ghost-btn:active { transform: scale(0.98); }
 
-    /* ── INTRO ── */
-    .intro-inner {
-      padding: calc(var(--sat) + 36px) 24px calc(var(--sab) + 36px);
-      display: flex; flex-direction: column; gap: 26px;
-      min-height: 100%; justify-content: center;
-    }
-
-    .intro-logo {
-      width: 62px; height: 62px; border-radius: 20px;
-      background: linear-gradient(140deg, #ea9365, #d46e3a);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px;
-      box-shadow: 0 14px 30px rgba(212,110,58,0.24);
-    }
-
-    .intro-title {
-      font-family: 'Instrument Serif', serif;
-      font-size: clamp(40px, 12vw, 54px);
-      line-height: 0.96; letter-spacing: -0.02em;
-    }
+    /* INTRO */
+    .intro-inner { padding: calc(var(--sat) + 36px) 24px calc(var(--sab) + 36px); display: flex; flex-direction: column; gap: 26px; min-height: 100%; justify-content: center; }
+    .intro-logo { width: 62px; height: 62px; border-radius: 20px; background: linear-gradient(140deg, #ea9365, #d46e3a); display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 14px 30px rgba(212,110,58,0.24); }
+    .intro-title { font-family: 'Instrument Serif', serif; font-size: clamp(40px, 12vw, 54px); line-height: 0.96; letter-spacing: -0.02em; }
     .intro-title em { color: var(--accent); font-style: italic; }
-
-    .intro-sub {
-      font-size: 16px; line-height: 1.7; color: var(--muted); margin-top: -10px;
-    }
-
+    .intro-sub { font-size: 16px; line-height: 1.7; color: var(--muted); margin-top: -10px; }
     .intro-cards { display: grid; gap: 10px; }
-
-    .intro-card {
-      display: flex; gap: 14px; align-items: flex-start;
-      background: rgba(255,255,255,0.88); border: 1px solid var(--border);
-      border-radius: 18px; padding: 15px 16px;
-      box-shadow: var(--shadow-sm);
-    }
+    .intro-card { display: flex; gap: 14px; align-items: flex-start; background: rgba(255,255,255,0.88); border: 1px solid var(--border); border-radius: 18px; padding: 15px 16px; box-shadow: var(--shadow-sm); }
     .intro-card-icon { font-size: 22px; margin-top: 1px; flex-shrink: 0; }
     .intro-card strong { display: block; font-size: 14px; margin-bottom: 3px; }
     .intro-card p { font-size: 13px; line-height: 1.55; color: var(--muted); }
-
     .btn-stack { display: grid; gap: 10px; }
 
-    /* ── CHAT ── */
-    .chat-header {
-      display: flex; align-items: center; gap: 12px;
-      padding: calc(var(--sat) + 14px) 16px 13px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(247,244,239,0.96);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      flex-shrink: 0; z-index: 2;
-    }
-
-    .avatar {
-      width: 40px; height: 40px; border-radius: 14px;
-      background: linear-gradient(135deg, #ea9365, #d46e3a);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(212,110,58,0.2);
-    }
-
+    /* CHAT */
+    .chat-header { display: flex; align-items: center; gap: 12px; padding: calc(var(--sat) + 14px) 16px 13px; border-bottom: 1px solid var(--border); background: rgba(247,244,239,0.96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); flex-shrink: 0; z-index: 2; }
+    .avatar { width: 40px; height: 40px; border-radius: 14px; background: linear-gradient(135deg, #ea9365, #d46e3a); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; box-shadow: 0 6px 16px rgba(212,110,58,0.2); }
     .chat-header-info strong { display: block; font-size: 15px; }
     .chat-status { font-size: 12px; color: var(--green); }
-
-    .chat-messages {
-      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      display: flex; flex-direction: column; gap: 10px;
-      padding: 16px 14px 8px;
-      scrollbar-width: none; overscroll-behavior: contain;
-    }
+    .chat-messages { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 8px; scrollbar-width: none; overscroll-behavior: contain; }
     .chat-messages::-webkit-scrollbar { display: none; }
-
-    .msg {
-      display: flex; flex-direction: column;
-      max-width: 82%;
-      animation: msgIn 0.22s ease both;
-    }
+    .msg { display: flex; flex-direction: column; max-width: 82%; animation: msgIn 0.22s ease both; }
     .msg.ai { align-self: flex-start; }
     .msg.user { align-self: flex-end; }
-    @keyframes msgIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg-bubble {
-      padding: 11px 14px; border-radius: 20px;
-      font-size: 15px; line-height: 1.55; word-break: break-word;
-    }
-    .msg.ai .msg-bubble {
-      background: rgba(255,255,255,0.92); border: 1px solid var(--border);
-      border-bottom-left-radius: 6px; box-shadow: var(--shadow-sm);
-    }
-    .msg.user .msg-bubble {
-      background: var(--accent); color: #fff;
-      border-bottom-right-radius: 6px;
-    }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-bubble { padding: 11px 14px; border-radius: 20px; font-size: 15px; line-height: 1.55; word-break: break-word; }
+    .msg.ai .msg-bubble { background: rgba(255,255,255,0.92); border: 1px solid var(--border); border-bottom-left-radius: 6px; box-shadow: var(--shadow-sm); }
+    .msg.user .msg-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 6px; }
     .msg-time { margin-top: 4px; font-size: 11px; color: var(--muted); padding: 0 4px; }
     .msg.user .msg-time { text-align: right; }
-
-    .typing {
-      align-self: flex-start; display: none; gap: 5px; align-items: center;
-      padding: 12px 14px; border-radius: 20px; border-bottom-left-radius: 6px;
-      background: rgba(255,255,255,0.92); border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
+    .typing { align-self: flex-start; display: none; gap: 5px; align-items: center; padding: 12px 14px; border-radius: 20px; border-bottom-left-radius: 6px; background: rgba(255,255,255,0.92); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
     .typing.show { display: inline-flex; }
-    .typing span {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--muted);
-      animation: dot 1.2s ease-in-out infinite;
-    }
+    .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: dot 1.2s ease-in-out infinite; }
     .typing span:nth-child(2) { animation-delay: 0.16s; }
     .typing span:nth-child(3) { animation-delay: 0.32s; }
-    @keyframes dot {
-      0%,60%,100% { transform: scale(0.7); opacity: 0.35; }
-      30%          { transform: scale(1);   opacity: 1; }
-    }
-
-    .composer {
-      flex-shrink: 0;
-      padding: 8px 12px calc(var(--sab) + 12px);
-      background: linear-gradient(180deg, rgba(247,244,239,0) 0%, rgba(247,244,239,0.97) 22%);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    }
-    .composer-row {
-      display: flex; align-items: flex-end; gap: 8px;
-      background: rgba(255,255,255,0.84); border: 1px solid var(--border);
-      border-radius: 26px; padding: 6px 6px 6px 14px;
-      box-shadow: var(--shadow-sm);
-    }
-    .chat-input {
-      flex: 1; min-height: 36px; max-height: 110px;
-      resize: none; border: none; background: transparent; outline: none;
-      font-size: 15px; line-height: 1.45; color: var(--text); padding: 6px 0;
-    }
+    @keyframes dot { 0%,60%,100% { transform: scale(0.7); opacity: 0.35; } 30% { transform: scale(1); opacity: 1; } }
+    .composer { flex-shrink: 0; padding: 8px 12px calc(var(--sab) + 12px); background: linear-gradient(180deg, rgba(247,244,239,0) 0%, rgba(247,244,239,0.97) 22%); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .composer-row { display: flex; align-items: flex-end; gap: 8px; background: rgba(255,255,255,0.84); border: 1px solid var(--border); border-radius: 26px; padding: 6px 6px 6px 14px; box-shadow: var(--shadow-sm); }
+    .chat-input { flex: 1; min-height: 36px; max-height: 110px; resize: none; border: none; background: transparent; outline: none; font-size: 15px; line-height: 1.45; color: var(--text); padding: 6px 0; }
     .chat-input::placeholder { color: var(--muted); }
-    .send-btn {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--accent); color: #fff; font-size: 15px;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; transition: opacity 0.15s, transform 0.12s;
-    }
+    .send-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: opacity 0.15s, transform 0.12s; }
     .send-btn:active { transform: scale(0.93); }
     .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
 
-    /* ── FREQ ── */
-    .freq-inner {
-      padding: calc(var(--sat) + 28px) 20px calc(var(--sab) + 28px);
-      display: flex; flex-direction: column; gap: 0; min-height: 100%;
-    }
-
-    .freq-title {
-      font-family: 'Instrument Serif', serif;
-      font-size: 32px; line-height: 1.1; margin-bottom: 8px;
-    }
+    /* FREQ */
+    .freq-inner { padding: calc(var(--sat) + 28px) 20px calc(var(--sab) + 28px); display: flex; flex-direction: column; gap: 0; min-height: 100%; }
+    .freq-title { font-family: 'Instrument Serif', serif; font-size: 32px; line-height: 1.1; margin-bottom: 8px; }
     .freq-sub { font-size: 15px; line-height: 1.6; color: var(--muted); margin-bottom: 22px; }
-
-    .hook-card {
-      background: var(--accent-soft); border: 1px solid var(--accent-border);
-      border-radius: 20px; padding: 16px; margin-bottom: 24px;
-    }
-    .hook-label {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.09em;
-      text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
-    }
+    .hook-card { background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 20px; padding: 16px; margin-bottom: 24px; }
+    .hook-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
     .hook-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-    .hook-tag {
-      background: rgba(255,255,255,0.88); border: 1px solid var(--accent-border);
-      border-radius: 999px; padding: 7px 13px; font-size: 13px;
-    }
-
+    .hook-tag { background: rgba(255,255,255,0.88); border: 1px solid var(--accent-border); border-radius: 999px; padding: 7px 13px; font-size: 13px; }
     .field-label { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
-
-    .freq-grid {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 10px; margin-bottom: 22px;
-    }
-    .freq-opt {
-      text-align: left; background: rgba(255,255,255,0.82);
-      border: 1.5px solid var(--border); border-radius: 18px;
-      padding: 15px 13px; box-shadow: var(--shadow-sm);
-      transition: border-color 0.15s, background 0.15s;
-    }
+    .freq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+    .freq-opt { text-align: left; background: rgba(255,255,255,0.82); border: 1.5px solid var(--border); border-radius: 18px; padding: 15px 13px; box-shadow: var(--shadow-sm); transition: border-color 0.15s, background 0.15s; }
     .freq-opt.on { border-color: var(--accent); background: var(--accent-soft); }
     .freq-opt-icon { font-size: 22px; margin-bottom: 8px; }
     .freq-opt-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
     .freq-opt-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
-
     .time-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-    .time-chip {
-      padding: 9px 16px; border-radius: 999px;
-      border: 1.5px solid var(--border); background: rgba(255,255,255,0.78);
-      color: var(--muted); font-size: 14px;
-      transition: border-color 0.15s, background 0.15s, color 0.15s;
-    }
-    .time-chip.on {
-      color: var(--accent); border-color: var(--accent);
-      background: var(--accent-soft); font-weight: 600;
-    }
+    .time-chip { padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--border); background: rgba(255,255,255,0.78); color: var(--muted); font-size: 14px; transition: border-color 0.15s, background 0.15s, color 0.15s; }
+    .time-chip.on { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 
-    /* ── NUDGE ── */
-    .nudge-inner {
-      padding: calc(var(--sat) + 20px) 16px calc(var(--sab) + 12px);
-      display: flex; flex-direction: column; gap: 12px; min-height: 100%;
-    }
-
-    .day-label {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.09em;
-      text-transform: uppercase; color: var(--muted);
-    }
-
-    .notif-card {
-      background: rgba(255,255,255,0.92); border: 1px solid var(--border);
-      border-radius: 22px; padding: 16px; box-shadow: var(--shadow);
-      animation: cardIn 0.44s cubic-bezier(.34,1.56,.64,1) both;
-    }
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(-14px) scale(0.97); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
+    /* NUDGE */
+    .nudge-inner { padding: calc(var(--sat) + 20px) 16px calc(var(--sab) + 12px); display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
+    .day-label { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+    .notif-card { background: rgba(255,255,255,0.92); border: 1px solid var(--border); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); animation: cardIn 0.44s cubic-bezier(.34,1.56,.64,1) both; }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(-14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .notif-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .notif-avatar {
-      width: 36px; height: 36px; border-radius: 11px;
-      background: linear-gradient(135deg, #ea9365, #d46e3a);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 17px; box-shadow: 0 4px 10px rgba(212,110,58,0.22);
-    }
+    .notif-avatar { width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, #ea9365, #d46e3a); display: flex; align-items: center; justify-content: center; font-size: 17px; box-shadow: 0 4px 10px rgba(212,110,58,0.22); }
     .notif-app { font-size: 14px; font-weight: 600; }
     .notif-time { margin-left: auto; font-size: 12px; color: var(--muted); }
-
-    .notif-msg {
-      font-family: 'Instrument Serif', serif;
-      font-size: 22px; line-height: 1.26; margin-bottom: 16px;
-    }
-
+    .notif-msg { font-family: 'Instrument Serif', serif; font-size: 22px; line-height: 1.26; margin-bottom: 16px; }
     .notif-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .notif-btn {
-      min-height: 46px; border-radius: 14px;
-      font-size: 14px; font-weight: 600;
-      transition: opacity 0.15s, transform 0.12s;
-    }
+    .notif-btn { min-height: 46px; border-radius: 14px; font-size: 14px; font-weight: 600; transition: opacity 0.15s, transform 0.12s; }
     .notif-btn:active { transform: scale(0.97); }
     .notif-btn.yes { background: var(--accent); color: #fff; }
-    .notif-btn.no  { background: var(--surface2); color: var(--text); }
+    .notif-btn.no { background: var(--surface2); color: var(--text); }
     .notif-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-
-    .streak-card {
-      display: flex; align-items: center; gap: 12px;
-      background: var(--green-soft); border: 1px solid rgba(74,124,111,0.18);
-      border-radius: 22px; padding: 15px 16px; box-shadow: var(--shadow-sm);
-    }
+    .streak-card { display: flex; align-items: center; gap: 12px; background: var(--green-soft); border: 1px solid rgba(74,124,111,0.18); border-radius: 22px; padding: 15px 16px; box-shadow: var(--shadow-sm); }
     .streak-icon { font-size: 26px; }
     .streak-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
     .streak-text span { font-size: 13px; color: var(--muted); }
-
-    .log-card {
-      background: rgba(255,255,255,0.88); border: 1px solid var(--border);
-      border-radius: 22px; padding: 16px 16px 4px; box-shadow: var(--shadow-sm);
-    }
-    .log-title {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.09em;
-      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
-    }
-    .log-item {
-      display: flex; align-items: center; gap: 11px;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
-      font-size: 14px; cursor: pointer;
-    }
+    .log-card { background: rgba(255,255,255,0.88); border: 1px solid var(--border); border-radius: 22px; padding: 16px 16px 4px; box-shadow: var(--shadow-sm); }
+    .log-title { font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .log-item { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; cursor: pointer; }
     .log-item:last-child { border-bottom: none; }
-    .log-check {
-      width: 22px; height: 22px; border-radius: 50%;
-      border: 1.5px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; font-size: 12px;
-      transition: background 0.15s, border-color 0.15s;
-    }
+    .log-check { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; transition: background 0.15s, border-color 0.15s; }
     .log-item.done .log-check { background: var(--green); border-color: var(--green); color: #fff; }
     .log-item.done .log-text { text-decoration: line-through; color: var(--muted); }
-
-    .bottom-nav {
-      display: grid; grid-template-columns: repeat(3,1fr);
-      gap: 8px; margin-top: auto; padding-bottom: 2px;
-    }
-    .nav-btn {
-      min-height: 60px; border-radius: 18px;
-      background: rgba(255,255,255,0.7); border: 1px solid var(--border);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; opacity: 0.5; transition: opacity 0.15s, background 0.15s;
-    }
+    .bottom-nav { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: auto; padding-bottom: 2px; }
+    .nav-btn { min-height: 60px; border-radius: 18px; background: rgba(255,255,255,0.7); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; opacity: 0.5; transition: opacity 0.15s, background 0.15s; }
     .nav-btn.on { opacity: 1; background: #fff; box-shadow: var(--shadow-sm); }
     .nav-btn span:first-child { font-size: 20px; }
     .nav-btn span:last-child { font-size: 11px; font-weight: 600; }
@@ -385,18 +138,9 @@
           <p class="intro-sub">A quiet companion that checks in like a real friend — warm, curious, and actually paying attention.</p>
         </div>
         <div class="intro-cards">
-          <div class="intro-card">
-            <div class="intro-card-icon">💬</div>
-            <div><strong>Just talk</strong><p>No forms. No categories. Just say what's been on your mind.</p></div>
-          </div>
-          <div class="intro-card">
-            <div class="intro-card-icon">🧠</div>
-            <div><strong>It notices what matters</strong><p>Nudge quietly picks up what you care about without feeling robotic.</p></div>
-          </div>
-          <div class="intro-card">
-            <div class="intro-card-icon">🌱</div>
-            <div><strong>It follows up</strong><p>Small personal nudges — not loud reminders.</p></div>
-          </div>
+          <div class="intro-card"><div class="intro-card-icon">💬</div><div><strong>Just talk</strong><p>No forms. No categories. Just say what's been on your mind.</p></div></div>
+          <div class="intro-card"><div class="intro-card-icon">🧠</div><div><strong>It notices what matters</strong><p>Nudge quietly picks up what you care about without feeling robotic.</p></div></div>
+          <div class="intro-card"><div class="intro-card-icon">🌱</div><div><strong>It follows up</strong><p>Small personal nudges — not loud reminders.</p></div></div>
         </div>
         <div class="btn-stack">
           <button class="primary-btn" onclick="goTo('s-chat')">Start talking</button>
@@ -417,7 +161,7 @@
     </div>
     <div class="chat-messages" id="chat-messages">
       <div class="msg ai">
-        <div class="msg-bubble">Hey! No pressure here — what's been on your mind lately? Could be anything big or small. 🙂</div>
+        <div class="msg-bubble">Hey! 👋 What's been on your mind lately? No pressure — just talk.</div>
         <div class="msg-time">now</div>
       </div>
       <div class="typing" id="typing"><span></span><span></span><span></span></div>
@@ -444,26 +188,10 @@
         </div>
         <div class="field-label">How often should I check in?</div>
         <div class="freq-grid">
-          <button class="freq-opt" onclick="pickFreq(this,'daily')">
-            <div class="freq-opt-icon">☀️</div>
-            <div class="freq-opt-title">Every day</div>
-            <div class="freq-opt-sub">A small daily nudge</div>
-          </button>
-          <button class="freq-opt" onclick="pickFreq(this,'twice')">
-            <div class="freq-opt-icon">⚡</div>
-            <div class="freq-opt-title">Twice a week</div>
-            <div class="freq-opt-sub">Just enough to stay present</div>
-          </button>
-          <button class="freq-opt" onclick="pickFreq(this,'weekly')">
-            <div class="freq-opt-icon">📅</div>
-            <div class="freq-opt-title">Weekly</div>
-            <div class="freq-opt-sub">One proper check-in</div>
-          </button>
-          <button class="freq-opt" onclick="pickFreq(this,'random')">
-            <div class="freq-opt-icon">🎲</div>
-            <div class="freq-opt-title">Surprise me</div>
-            <div class="freq-opt-sub">Keep it loose</div>
-          </button>
+          <button class="freq-opt" onclick="pickFreq(this,'daily')"><div class="freq-opt-icon">☀️</div><div class="freq-opt-title">Every day</div><div class="freq-opt-sub">A small daily nudge</div></button>
+          <button class="freq-opt" onclick="pickFreq(this,'twice')"><div class="freq-opt-icon">⚡</div><div class="freq-opt-title">Twice a week</div><div class="freq-opt-sub">Just enough to stay present</div></button>
+          <button class="freq-opt" onclick="pickFreq(this,'weekly')"><div class="freq-opt-icon">📅</div><div class="freq-opt-title">Weekly</div><div class="freq-opt-sub">One proper check-in</div></button>
+          <button class="freq-opt" onclick="pickFreq(this,'random')"><div class="freq-opt-icon">🎲</div><div class="freq-opt-title">Surprise me</div><div class="freq-opt-sub">Keep it loose</div></button>
         </div>
         <div class="field-label">Best time to reach you?</div>
         <div class="time-row">
@@ -483,26 +211,14 @@
       <div class="nudge-inner">
         <div class="day-label">Today · Your nudge</div>
         <div class="notif-card">
-          <div class="notif-header">
-            <div class="notif-avatar">🌿</div>
-            <div class="notif-app">Nudge</div>
-            <div class="notif-time">now</div>
-          </div>
-          <div class="notif-msg" id="nudge-msg">
-            You mentioned staying in touch has felt harder lately. Want to send one small message today — even just "thinking of you"?
-          </div>
+          <div class="notif-header"><div class="notif-avatar">🌿</div><div class="notif-app">Nudge</div><div class="notif-time">now</div></div>
+          <div class="notif-msg" id="nudge-msg">You mentioned staying in touch has felt harder lately. Want to send one small message today — even just "thinking of you"?</div>
           <div class="notif-actions">
             <button class="notif-btn yes" onclick="markDone(this)">Yeah, done ✓</button>
             <button class="notif-btn no" onclick="snoozeNudge(this)">Later today</button>
           </div>
         </div>
-        <div class="streak-card">
-          <div class="streak-icon">🔥</div>
-          <div class="streak-text">
-            <strong>3-day streak</strong>
-            <span>You've been showing up. That counts.</span>
-          </div>
-        </div>
+        <div class="streak-card"><div class="streak-icon">🔥</div><div class="streak-text"><strong>3-day streak</strong><span>You've been showing up. That counts.</span></div></div>
         <div class="log-card">
           <div class="log-title">This week</div>
           <div class="log-item" onclick="toggleLog(this)"><div class="log-check"></div><span class="log-text">Texted a friend back</span></div>
@@ -521,42 +237,6 @@
 
 </div>
 <script>
-// ── STATE ──
-let busy = false, turns = 0, freqPick = null, timePick = null;
-const hooks = new Set();
-const history = [];
-
-const SYSTEM = `You are Nudge — you talk exactly like a warm, caring best friend who genuinely remembers things and checks in. Not an assistant. Not a therapist. A real friend.
-
-STYLE:
-- Super casual, short texts. 1-3 sentences MAX. Like iMessage with a close friend.
-- Match the user's energy completely. They're funny? Laugh with them. They're low? Be gentle and real.
-- Never say "I understand", "That's valid", "As an AI", or any robotic phrases ever.
-- Use contractions always. Be real. Be warm. Be human.
-- Ask ONE natural follow-up question woven into your reply — never two.
-- If they say "how are you" or make small talk — respond like a friend would, then gently redirect.
-- Read between the lines. Notice patterns without stating them clinically.
-- After 4-5 exchanges, naturally say you've got a good picture of things and suggest setting up their nudges. Keep it breezy.
-- NEVER sound like an app or a bot. Ever.`;
-
-const KEYWORDS = {
-  gym:{e:"🏋️",l:"Getting to the gym"},exercise:{e:"🏃",l:"Moving more"},
-  workout:{e:"💪",l:"Workouts"},run:{e:"🏃",l:"Running"},
-  sleep:{e:"😴",l:"Better sleep"},money:{e:"💰",l:"Saving money"},
-  save:{e:"💰",l:"Saving more"},saving:{e:"💰",l:"Savings habits"},
-  spend:{e:"💸",l:"Spending less"},friend:{e:"👫",l:"Staying in touch"},
-  friends:{e:"👫",l:"Catching up"},text:{e:"📱",l:"Texting people"},
-  call:{e:"📞",l:"Calling people"},family:{e:"❤️",l:"Family check-ins"},
-  read:{e:"📚",l:"Reading more"},book:{e:"📖",l:"Finishing books"},
-  eat:{e:"🥗",l:"Eating better"},breakfast:{e:"🍳",l:"Morning routine"},
-  water:{e:"💧",l:"Drinking water"},stress:{e:"😮‍💨",l:"Managing stress"},
-  work:{e:"💼",l:"Work focus"},job:{e:"💼",l:"Job search"},
-  apply:{e:"📋",l:"Applying for things"},study:{e:"📝",l:"Studying"},
-  learn:{e:"🎓",l:"Learning something"},walk:{e:"🚶",l:"Daily walks"},
-  morning:{e:"🌅",l:"Morning routine"},relax:{e:"🧘",l:"Relaxing more"},
-  meditat:{e:"🧘",l:"Meditating"},journal:{e:"📓",l:"Journalling"},
-};
-
 // ── NAV ──
 function goTo(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -567,6 +247,217 @@ function goTo(id) {
 function setNav(el) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('on'));
   el.classList.add('on');
+}
+
+// ── CONVERSATION ENGINE ──
+// Pattern-based NLU that reads what the user actually said
+// and responds contextually — no API dependency
+
+const hooks = new Set();
+let turns = 0;
+let lastTopic = null;
+let userName = null;
+
+// Detect what the user is talking about
+const PATTERNS = [
+  // Greetings
+  { match: /^(hey|hi|hello|sup|yo|heyy|heyyy|hiya|howdy|what'?s up|wassup)/i, topic: 'greeting' },
+  // How are you / small talk
+  { match: /(how are you|how r u|how'?s it going|how have you been|you good|u good|you okay)/i, topic: 'smalltalk_howareyou' },
+  // Good / fine / okay responses
+  { match: /^(good|fine|okay|ok|not bad|alright|decent|pretty good|all good|doing well|great|amazing|fantastic|wonderful)/i, topic: 'positive' },
+  // Tired / exhausted
+  { match: /(tired|exhausted|drained|burnout|burnt out|no energy|can't sleep|can't focus|so tired|really tired)/i, topic: 'tired' },
+  // Stress / overwhelmed
+  { match: /(stress|overwhelm|anxious|anxiety|worried|worry|too much|a lot on|lot going on|pressure|freaking out)/i, topic: 'stress' },
+  // Gym / exercise
+  { match: /(gym|workout|exercise|training|run|running|fitness|jog|weights|lift|get fit)/i, topic: 'gym' },
+  // Money / savings
+  { match: /(money|saving|savings|spend|broke|finance|budget|cash|debt|afford|expensive|save up)/i, topic: 'money' },
+  // Social / friends
+  { match: /(friend|friends|social|people|lonely|alone|text|call|catch up|miss|relationship|family)/i, topic: 'social' },
+  // Sleep
+  { match: /(sleep|insomnia|can't sleep|late night|night owl|tired|wake up|bed|bedtime)/i, topic: 'sleep' },
+  // Work / career
+  { match: /(work|job|career|boss|office|meeting|deadline|project|apply|cv|resume|interview)/i, topic: 'work' },
+  // Food / eating
+  { match: /(eat|food|diet|breakfast|lunch|dinner|healthy|meal|cook|snack|junk|weight)/i, topic: 'food' },
+  // Habits / routines
+  { match: /(habit|routine|discipline|consistent|keep forgetting|procrastinat|motivat|lazy|productive)/i, topic: 'habits' },
+  // Sad / low
+  { match: /(sad|low|down|depressed|unhappy|not great|rough|tough|hard time|struggling|not doing well)/i, topic: 'sad' },
+  // Not sure / confused
+  { match: /(don'?t know|no idea|not sure|confused|idk|hard to say|tough to explain|complicated)/i, topic: 'confused' },
+  // Positive about doing something
+  { match: /(trying to|want to|working on|hoping to|planning to|need to|should|gotta|have to)/i, topic: 'intention' },
+];
+
+const KEYWORD_MAP = {
+  gym:{e:"🏋️",l:"Getting to the gym"}, workout:{e:"💪",l:"Workouts"},
+  exercise:{e:"🏃",l:"Moving more"}, run:{e:"🏃",l:"Running"},
+  sleep:{e:"😴",l:"Better sleep"}, money:{e:"💰",l:"Saving money"},
+  save:{e:"💰",l:"Saving more"}, saving:{e:"💰",l:"Savings habits"},
+  spend:{e:"💸",l:"Spending less"}, friend:{e:"👫",l:"Staying in touch"},
+  friends:{e:"👫",l:"Catching up"}, text:{e:"📱",l:"Texting people"},
+  call:{e:"📞",l:"Calling people"}, family:{e:"❤️",l:"Family check-ins"},
+  read:{e:"📚",l:"Reading more"}, book:{e:"📖",l:"Finishing books"},
+  eat:{e:"🥗",l:"Eating better"}, breakfast:{e:"🍳",l:"Morning routine"},
+  water:{e:"💧",l:"Drinking water"}, stress:{e:"😮‍💨",l:"Managing stress"},
+  work:{e:"💼",l:"Work focus"}, job:{e:"💼",l:"Job search"},
+  apply:{e:"📋",l:"Applying for things"}, study:{e:"📝",l:"Studying"},
+  learn:{e:"🎓",l:"Learning something"}, walk:{e:"🚶",l:"Daily walks"},
+  morning:{e:"🌅",l:"Morning routine"}, habit:{e:"🔄",l:"Building habits"},
+  routine:{e:"🌅",l:"Daily routine"}, meditat:{e:"🧘",l:"Meditating"},
+  journal:{e:"📓",l:"Journalling"}, tired:{e:"😴",l:"Better rest"},
+};
+
+// Contextual responses keyed by detected topic
+// Multiple options per topic — picks randomly so it never feels scripted
+const RESPONSES = {
+  greeting: [
+    "Hey! 😊 So glad you're here. What's been going on with you lately?",
+    "Hey hey! What's been on your mind? No need to have anything big — even small stuff counts.",
+    "Hey! Good to see you. What's been sitting with you lately?",
+  ],
+  smalltalk_howareyou: [
+    "Honestly? Pretty good, thanks for asking 😄 But more importantly — how are YOU actually doing? And I mean really, not just the 'fine' answer.",
+    "Ha I'm doing well! But let's talk about you — what's been going on? Anything you've been meaning to sort out lately?",
+    "Good, good! But I want to hear about you — what's been on your mind these days?",
+  ],
+  positive: [
+    "That's good to hear! So what's been on your plate lately — anything you've been trying to stay on top of?",
+    "Nice! Okay so things are decent — anything you've been meaning to do more of, or stuff that keeps slipping?",
+    "Love that! Is there anything you've been working on or wanting to be more consistent about?",
+  ],
+  tired: [
+    "Ugh, that's the worst kind of tired — the kind that sleep doesn't really fix. What's been draining you most?",
+    "That sounds rough honestly. Has this been going on for a while or is it more recent?",
+    "Yeah that tracks. When you're that tired, everything else gets harder too. What do you think's underneath it?",
+  ],
+  stress: [
+    "Yeah, that sounds like a lot. What's taking up the most headspace right now?",
+    "Oof, okay. When you say a lot going on — what's the thing that's sitting heaviest?",
+    "That's real. Stress like that tends to creep into everything. Is there one thing in particular that's driving it?",
+  ],
+  gym: [
+    "The gym thing is so classic — it's always 'I'll go tomorrow' until it's been three weeks 😅 What gets in the way for you usually?",
+    "Oh yes, the eternal gym struggle. What does it look like when it actually goes well for you?",
+    "I get that. Is it the getting-there part that's hard, or more the motivation once you're already in it?",
+  ],
+  money: [
+    "Money stuff is stressful. Is it more about spending too much, or just not having enough coming in?",
+    "Yeah that's a real one. What does 'getting on top of it' look like for you — like what's the first step?",
+    "Honestly saving is hard when everything costs so much. Is there something specific you're trying to save toward?",
+  ],
+  social: [
+    "Staying in touch is one of those things that just... slips. Is there someone specific you've been meaning to reach out to?",
+    "Yeah that happens so easily — weeks go by and suddenly you haven't spoken to people you actually care about. Who comes to mind?",
+    "That loneliness creep is real. Is it more about not having people around, or just not staying connected to the ones you do have?",
+  ],
+  sleep: [
+    "Bad sleep makes everything else so much harder. Is it falling asleep that's the issue, or waking up, or just not getting enough hours?",
+    "Ugh, sleep stuff is rough. How long has it been off for you?",
+    "Yeah your whole day feels different when sleep's been bad. Is it an anxiety thing, or more just bad habits around bedtime?",
+  ],
+  work: [
+    "Work stuff can take over your whole headspace. Is it the workload itself, or more like the direction of things?",
+    "Yeah work pressure is real. What's the bit that's been hardest to deal with lately?",
+    "That sounds draining. Is this a temporary crunch thing, or more of a 'something needs to change' situation?",
+  ],
+  food: [
+    "Eating habits are sneaky — they're fine until suddenly you realise you haven't had a proper meal in days. What does your day usually look like food-wise?",
+    "Yeah it's so easy to let that slip. Is it more about eating healthier, or just actually eating regularly?",
+    "That's a real one. Cooking takes effort and it's the first thing to go when you're busy. What trips you up most?",
+  ],
+  habits: [
+    "Habits are so hard to build and so easy to break. What's the one you keep starting and stopping?",
+    "Yeah the consistency thing is the hardest part honestly. What does it look like when it's going well for you?",
+    "I totally get that. Is it starting that's hard, or sticking with it once you've started?",
+  ],
+  sad: [
+    "Hey, I hear you. What's been going on?",
+    "That sounds tough. Do you want to talk about what's been making things feel hard?",
+    "I'm sorry things feel rough right now. Is there something specific that's been bringing you down?",
+  ],
+  confused: [
+    "That's okay — sometimes things are just hard to pin down. What does it feel like in your day-to-day?",
+    "Yeah sometimes it's like a general fog rather than one specific thing. What's been feeling off?",
+    "Makes sense. Just say whatever comes to mind — doesn't have to be perfectly explained.",
+  ],
+  intention: [
+    "Okay I like that you're thinking about it. What's been getting in the way so far?",
+    "That's a good thing to want. What would 'doing that consistently' actually look like for you?",
+    "Nice. Is this something you've tried before, or more a fresh start kind of thing?",
+  ],
+};
+
+// Wrap-up responses to transition to frequency setup
+const WRAPUPS = [
+  "Okay I feel like I've got a proper picture now. Want me to start checking in on some of this stuff with you?",
+  "I think I've got a good sense of what's going on. Should we set up how I check in — so it actually feels useful?",
+  "This has been really helpful, genuinely. I know what to nudge you on now — want to set that up?",
+];
+
+// Follow-up probes for when we need more info
+const FOLLOW_UPS = [
+  "And is there anything else that's been sitting with you?",
+  "What else has been on your mind — even small stuff?",
+  "Anything else you've been meaning to do but keep putting off?",
+];
+
+function detect(text) {
+  const lower = text.toLowerCase().trim();
+  // Scan keywords for hook tags
+  Object.entries(KEYWORD_MAP).forEach(([kw, val]) => {
+    if (lower.includes(kw)) hooks.add(JSON.stringify(val));
+  });
+  // Detect topic
+  for (const p of PATTERNS) {
+    if (p.match.test(lower)) return p.topic;
+  }
+  return null;
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function buildReply(text, topic) {
+  turns++;
+
+  // After 4 turns, start wrapping up
+  if (turns >= 5) {
+    return pick(WRAPUPS);
+  }
+
+  // If we have a matching topic response, use it
+  if (topic && RESPONSES[topic]) {
+    lastTopic = topic;
+    return pick(RESPONSES[topic]);
+  }
+
+  // Generic follow-up if nothing matched specifically
+  // But make it feel connected — echo something back
+  const words = text.trim().split(' ');
+  if (words.length < 3) {
+    // Very short message — ask them to expand
+    return pick([
+      "Tell me more — what's that been like?",
+      "Yeah? What does that look like for you day to day?",
+      "Interesting. Can you say a bit more about that?",
+    ]);
+  }
+
+  // Medium response — probe deeper
+  if (turns === 2) {
+    return pick([
+      "Got it. And how long has that been going on?",
+      "That makes sense. Is there one part of it that's the hardest?",
+      "Yeah I hear that. What do you think's underneath it?",
+    ]);
+  }
+
+  return pick(FOLLOW_UPS);
 }
 
 // ── CHAT ──
@@ -594,11 +485,57 @@ function setTyping(on) {
   if (on) msgList.scrollTo({ top: msgList.scrollHeight, behavior: 'smooth' });
 }
 
-function scanHooks(text) {
-  const low = text.toLowerCase();
-  Object.entries(KEYWORDS).forEach(([kw, val]) => {
-    if (low.includes(kw)) hooks.add(JSON.stringify(val));
-  });
+function send() {
+  const text = inputEl.value.trim();
+  if (!text) return;
+
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+  addMsg(text, 'user');
+
+  const topic = detect(text);
+  const reply = buildReply(text, topic);
+
+  sendEl.disabled = true;
+  setTyping(true);
+
+  // Realistic typing delay based on reply length
+  const delay = 600 + Math.min(reply.length * 12, 1200);
+
+  setTimeout(() => {
+    setTyping(false);
+    addMsg(reply, 'ai');
+    sendEl.disabled = false;
+
+    // Auto-transition after wrap-up
+    if (turns >= 5) {
+      setTimeout(() => goTo('s-freq'), 1600);
+    }
+  }, delay);
+}
+
+inputEl.addEventListener('input', function () {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 110) + 'px';
+});
+inputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+sendEl.addEventListener('click', send);
+
+// ── FREQ ──
+let freqPick = null, timePick = null;
+
+function pickFreq(el, val) {
+  document.querySelectorAll('.freq-opt').forEach(b => b.classList.remove('on'));
+  el.classList.add('on'); freqPick = val; checkReady();
+}
+function pickTime(el) {
+  document.querySelectorAll('.time-chip').forEach(b => b.classList.remove('on'));
+  el.classList.add('on'); timePick = el.textContent; checkReady();
+}
+function checkReady() {
+  document.getElementById('freq-btn').disabled = !(freqPick && timePick);
 }
 
 function buildHooks() {
@@ -613,91 +550,6 @@ function buildHooks() {
     tag.textContent = `${h.e} ${h.l}`;
     el.appendChild(tag);
   });
-}
-
-async function send() {
-  const text = inputEl.value.trim();
-  if (!text || busy) return;
-
-  inputEl.value = '';
-  inputEl.style.height = 'auto';
-  addMsg(text, 'user');
-  scanHooks(text);
-  history.push({ role: 'user', content: text });
-  turns++;
-
-  busy = true;
-  sendEl.disabled = true;
-  setTyping(true);
-
-  const msgs = turns >= 5
-    ? [...history, { role: 'user', content: '[Gently transition now — tell them you have a good feel for what matters to them and suggest moving to set up their nudges. Keep it natural and warm, like a friend suggesting the next step.]' }]
-    : [...history];
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 160,
-        system: SYSTEM,
-        messages: msgs
-      })
-    });
-
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    const reply = data.content[0].text.trim();
-    history.push({ role: 'assistant', content: reply });
-    setTyping(false);
-    addMsg(reply, 'ai');
-
-    if (turns >= 5) {
-      setTimeout(() => goTo('s-freq'), 1800);
-    }
-  } catch {
-    setTyping(false);
-    const fallbacks = [
-      "Ha, fair enough — so what's been the hardest part of that lately?",
-      "Okay that makes sense. Has it been like this for a while or is it more recent?",
-      "Yeah I get that. Is there anything else underneath all of that too?",
-      "I feel like I'm getting a good picture of things. Want me to start setting up some nudges around this stuff?"
-    ];
-    const reply = fallbacks[Math.min(turns - 1, fallbacks.length - 1)];
-    history.push({ role: 'assistant', content: reply });
-    addMsg(reply, 'ai');
-    if (turns >= 4) setTimeout(() => goTo('s-freq'), 1600);
-  }
-
-  busy = false;
-  sendEl.disabled = false;
-}
-
-inputEl.addEventListener('input', function () {
-  this.style.height = 'auto';
-  this.style.height = Math.min(this.scrollHeight, 110) + 'px';
-});
-inputEl.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
-});
-sendEl.addEventListener('click', send);
-
-// ── FREQUENCY ──
-function pickFreq(el, val) {
-  document.querySelectorAll('.freq-opt').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  freqPick = val;
-  checkReady();
-}
-function pickTime(el) {
-  document.querySelectorAll('.time-chip').forEach(b => b.classList.remove('on'));
-  el.classList.add('on');
-  timePick = el.textContent;
-  checkReady();
-}
-function checkReady() {
-  document.getElementById('freq-btn').disabled = !(freqPick && timePick);
 }
 
 // ── NUDGE ──
